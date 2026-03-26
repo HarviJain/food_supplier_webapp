@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Food Supplier Database v2</title>
+<title>Food Supplier Database v3 - Advanced Search</title>
 <style>
   :root{--primary:#1a5c3a;--primary-light:#2d8a57;--accent:#f0a500;--accent-light:#ffd166;--bg:#f4f7f4;--card:#fff;--border:#d6e4da;--text:#1a2e1f;--text-muted:#607060;--danger:#c0392b;--info:#2980b9;--shadow:0 2px 12px rgba(0,0,0,.08)}
   *{box-sizing:border-box;margin:0;padding:0}body{font-family:'Segoe UI',system-ui,sans-serif;background:var(--bg);color:var(--text)}
@@ -77,7 +77,7 @@
   .sil{font-size:.68rem;color:var(--text-muted);font-weight:600;text-transform:uppercase}.siv{font-size:.83rem}
   .fg{display:grid;grid-template-columns:1fr 1fr;gap:12px}.fgi{display:flex;flex-direction:column;gap:3px}.fgi.full{grid-column:1/-1}
   .fgi label{font-size:.72rem;font-weight:600;color:var(--text-muted);text-transform:uppercase;letter-spacing:.4px}
-  .fgi input,.fgi select,.fgi textarea{padding:8px 11px;border:1.5px solid var(--border);border-radius:7px;font-size:.88rem;background:#fff;color:var(--text);font-family:inherit;transition:border-color .2s}
+  .fgi input,.fgi select,.fgi textarea{padding:8px 11px;border:1.5px solid var(--border);border-radius:7px;font-size:.88rem;background:#fff;color:var(--text);font-family:inherit}
   .fgi input:focus,.fgi select:focus,.fgi textarea:focus{outline:none;border-color:var(--primary)}
   .fgi textarea{resize:vertical;min-height:65px}
   .fa{display:flex;gap:8px;justify-content:flex-end;margin-top:18px;padding-top:14px;border-top:1px solid var(--border)}
@@ -86,7 +86,7 @@
   .chip.veg{background:#d4edda;color:#1a5c3a;border-color:#b8ddc4}.chip.rtc{background:#e8d5f0;color:#7b2d8b;border-color:#d4b0e8}.chip.rte{background:#fde8e8;color:#c0392b;border-color:#f5c0c0}
   .chip.selected{box-shadow:0 0 0 2px currentColor;font-weight:800}
   .tabs{display:flex;border-bottom:2px solid var(--border);margin-bottom:18px}
-  .tb{padding:9px 18px;border:none;background:none;cursor:pointer;font-size:.86rem;font-weight:600;color:var(--text-muted);border-bottom:2px solid transparent;margin-bottom:-2px;transition:all .2s}
+  .tb{padding:9px 18px;border:none;background:none;cursor:pointer;font-size:.86rem;font-weight:600;color:var(--text-muted);border-bottom:2px solid transparent;margin-bottom:-2px}
   .tb.active{color:var(--primary);border-bottom-color:var(--primary)}
   .tpn{display:none}.tpn.active{display:block}
   .al{padding:9px 13px;border-radius:7px;margin-bottom:10px;font-size:.86rem}
@@ -96,6 +96,8 @@
   .lr td{text-align:center;padding:28px;color:var(--text-muted)}
   .es{text-align:center;padding:50px 20px;color:var(--text-muted)}.es .ico{font-size:2.8rem;margin-bottom:10px}
   mark{background:#fff3cd;color:#856404;border-radius:2px;padding:0 2px}
+  .search-tag{display:inline-flex;align-items:center;gap:4px;background:#e8f5ee;padding:3px 10px;border-radius:16px;font-size:.7rem;font-weight:600;color:var(--primary);margin-right:6px}
+  .seller-highlight{background:#fff3e0;color:#b45f06;padding:2px 6px;border-radius:4px;font-weight:500}
 </style>
 </head>
 <body>
@@ -106,6 +108,7 @@
     <nav class="hn">
       <button class="active" onclick="showPage('search',this)">🔍 Buyers</button>
       <button onclick="showPage('prodsearch',this)">🏷 Product Search</button>
+      <button onclick="showPage('unified',this)">🔎 Unified Search</button>
       <button onclick="showPage('add',this)">➕ Add Buyer</button>
       <button onclick="showPage('manage',this)">⚙️ Manage</button>
     </nav>
@@ -127,7 +130,7 @@
   </aside>
   <main class="mn">
  
-    <!-- PAGE 1: BUYER SEARCH -->
+    <!-- PAGE 1: BUYER SEARCH (Original) -->
     <div class="pg active" id="page-search">
       <div class="sr">
         <div class="sc"><div class="sn" id="stat-buyers">—</div><div class="skl">Total Buyers</div></div>
@@ -139,7 +142,7 @@
         <div class="bt">🔍 Search Buyers</div>
         <div class="rw">
           <div class="sg" style="flex:2"><label>Buyer / Seller Name</label>
-            <input type="text" id="q-name" placeholder="Search by buyer or seller name..." oninput="dbs2('buyer')"></div>
+            <input type="text" id="q-name" placeholder="Search by buyer or seller name (e.g., 'Greenfield' or 'Agro')" oninput="dbs2('buyer')"></div>
           <div class="sg"><label>Country</label>
             <select id="q-country" onchange="runBS()"><option value="">All Countries</option></select></div>
           <div class="sg"><label>Category</label>
@@ -171,22 +174,22 @@
       <div class="tw">
         <table>
           <thead><tr><th>Buyer Name</th><th>Country</th><th>Products</th><th>Shipments</th><th>Total Qty</th><th>Email</th><th></th></tr></thead>
-          <tbody id="results-tbody"><tr class="lr"><td colspan="7"><div class="spin"></div> Loading from PostgreSQL...</td></tr></tbody>
+          <tbody id="results-tbody"><tr class="lr"><td colspan="7"><div class="spin"></div> Loading from PostgreSQL...</tr></tbody>
         </table>
         <div class="es" id="empty-state" style="display:none"><div class="ico">🔍</div><p>No buyers found.</p></div>
       </div>
     </div>
  
-    <!-- PAGE 2: PRODUCT SEARCH -->
+    <!-- PAGE 2: PRODUCT SEARCH (Original) -->
     <div class="pg" id="page-prodsearch">
       <div class="pt">🏷 Product Search</div>
-      <div class="ps2">Search across all shipment descriptions, product names, HS codes, industry. Use <code style="background:#e8f5ee;color:var(--primary);padding:1px 5px;border-radius:3px">-word</code> to exclude results.</div>
+      <div class="ps2">Search across all shipment descriptions, product names, HS codes. Use <code>-word</code> to exclude results.</div>
       <div class="bx">
         <div class="rw">
           <div class="sg" style="flex:3">
             <label>Product Description / HS Code / Industry</label>
-            <input type="text" id="ps-query" placeholder="okra frozen    or    okra -seeds    or    french fries -wedges" oninput="dbs2('prod')">
-            <div class="tip">Include normally · <code>-word</code> to exclude · Example: <code>okra -seeds</code> removes okra seeds from results</div>
+            <input type="text" id="ps-query" placeholder="okra, corn, aloo tikki, rice, french fries -wedges" oninput="dbs2('prod')">
+            <div class="tip">Example: <code>okra -seeds</code> or <code>aloo tikki</code> or <code>rice basmati</code></div>
           </div>
           <div class="sg"><label>Buyer Country</label>
             <select id="ps-country" onchange="runPS()"><option value="">All Countries</option></select></div>
@@ -213,13 +216,53 @@
       <div class="tw">
         <table>
           <thead><tr><th>Product Description</th><th>Buyer</th><th>Country</th><th>Category/Product</th><th>Quantity</th><th>Value(INR)</th><th>Seller</th><th>Date</th></tr></thead>
-          <tbody id="ps-tbody"><tr class="lr"><td colspan="8">Enter a search term above to find shipments.</td></tr></tbody>
+          <tbody id="ps-tbody"><tr class="lr"><td colspan="8">Enter a search term above to find shipments.</tr></tbody>
         </table>
-        <div class="es" id="ps-empty" style="display:none"><div class="ico">🏷</div><p>No shipments matched. Try different keywords or remove exclusions.</p></div>
+        <div class="es" id="ps-empty" style="display:none"><div class="ico">🏷</div><p>No shipments matched.</p></div>
       </div>
     </div>
  
-    <!-- PAGE 3: ADD BUYER -->
+    <!-- PAGE 3: UNIFIED SEARCH (Buyer + Product + Seller combined) -->
+    <div class="pg" id="page-unified">
+      <div class="pt">🔎 Unified Search</div>
+      <div class="ps2">Search across <strong>Buyer Names, Seller Names, and Products</strong> all at once. Perfect for finding okra, corn, aloo tikki, rice, etc.</div>
+      <div class="bx">
+        <div class="rw">
+          <div class="sg" style="flex:4">
+            <label>Search Term (Product / Buyer / Seller)</label>
+            <input type="text" id="uni-query" placeholder="e.g., 'okra', 'corn', 'aloo tikki', 'rice', 'Greenfield Agro', 'Global Exports'" oninput="dbs2('unified')">
+            <div class="tip">Searches product names, descriptions, buyer names, seller names, and companies</div>
+          </div>
+          <div class="sg"><label>Country</label>
+            <select id="uni-country" onchange="runUnified()"><option value="">All Countries</option></select></div>
+          <button class="btn bo bs" onclick="clrUnified()">Clear</button>
+        </div>
+        <div class="fr">
+          <span class="fl">📦 Qty Range:</span>
+          <div class="sg" style="min-width:110px;flex:0"><label>Min Qty</label>
+            <input type="number" id="uni-qty-min" placeholder="0" oninput="dbs2('unified')" min="0"></div>
+          <div class="sg" style="min-width:110px;flex:0"><label>Max Qty</label>
+            <input type="number" id="uni-qty-max" placeholder="any" oninput="dbs2('unified')" min="0"></div>
+          <span class="fl">Sort:</span>
+          <div class="sp" style="align-self:flex-end;padding-bottom:2px">
+            <span class="spl" data-sort="qty_desc" onclick="setSort(this,'unified')">Qty ↓ High→Low</span>
+            <span class="spl active" data-sort="relevance" onclick="setSort(this,'unified')">Relevance</span>
+          </div>
+        </div>
+      </div>
+      <div class="rh">
+        <div class="rc">Found <strong id="uni-count">—</strong> shipments matching your search</div>
+      </div>
+      <div class="tw">
+        <table>
+          <thead><tr><th>Product / Description</th><th>Buyer (Company)</th><th>Seller (Company)</th><th>Country</th><th>Quantity</th><th>Value (INR)</th><th>Ship Date</th></tr></thead>
+          <tbody id="uni-tbody"><tr class="lr"><td colspan="7">Enter product, buyer, or seller name to search...</tr></tbody>
+        </table>
+        <div class="es" id="uni-empty" style="display:none"><div class="ico">🔍</div><p>No results found. Try 'okra', 'corn', 'rice', or a company name.</p></div>
+      </div>
+    </div>
+ 
+    <!-- PAGE 4: ADD BUYER -->
     <div class="pg" id="page-add">
       <div class="pt">Add New Buyer</div>
       <div class="ps2">One buyer can be linked to multiple products across categories.</div>
@@ -236,8 +279,7 @@
           <div class="fgi full"><label>Address</label><textarea id="f-address"></textarea></div>
           <div class="fgi"><label>Destination Port</label><input type="text" id="f-port"></div>
           <div class="fgi"><label>Value (INR)</label><input type="text" id="f-value"></div>
-          <div class="fgi"><label>Unit</label>
-            <select id="f-unit"><option value="">Select</option><option>KGS</option><option>PIECE</option><option>NOS</option><option>METRIC TON</option><option>LTR</option></select></div>
+          <div class="fgi"><label>Unit</label><select id="f-unit"><option value="">Select</option><option>KGS</option><option>PIECE</option><option>NOS</option><option>METRIC TON</option><option>LTR</option></select></div>
         </div>
         <div class="stl">Map to Products</div>
         <p style="font-size:.8rem;color:var(--text-muted);margin-bottom:8px">Select all products this buyer purchases:</p>
@@ -254,347 +296,59 @@
       </div>
     </div>
  
-    <!-- PAGE 4: MANAGE -->
+    <!-- PAGE 5: MANAGE -->
     <div class="pg" id="page-manage">
       <div class="pt">Manage Database</div>
       <div class="tabs">
         <button class="tb active" onclick="showTab('tab-products',this)">Products Overview</button>
         <button class="tb" onclick="showTab('tab-all-buyers',this)">All Buyers</button>
       </div>
-      <div class="tpn active" id="tab-products">
-        <div class="tw"><table>
-          <thead><tr><th>Product</th><th>Category</th><th>Unique Buyers</th></tr></thead>
-          <tbody id="product-table-body"><tr class="lr"><td colspan="3"><div class="spin"></div></td></tr></tbody>
-        </table></div>
-      </div>
-      <div class="tpn" id="tab-all-buyers">
-        <div style="margin-bottom:10px">
-          <input type="text" id="mgmt-search" placeholder="Filter buyers..." oninput="renderMgmt()"
-            style="padding:8px 11px;border:1.5px solid var(--border);border-radius:7px;width:280px;font-size:.88rem">
-        </div>
-        <div class="tw"><table>
-          <thead><tr><th>Buyer</th><th>Country</th><th>Email</th><th>Contact</th><th>Products</th><th></th></tr></thead>
-          <tbody id="mgmt-buyer-body"><tr class="lr"><td colspan="6"><div class="spin"></div></td></tr></tbody>
-        </table></div>
-      </div>
+      <div class="tpn active" id="tab-products"><div class="tw"><table><thead><tr><th>Product</th><th>Category</th><th>Unique Buyers</th></tr></thead><tbody id="product-table-body"><tr class="lr"><td colspan="3"><div class="spin"></div></tr></tbody></table></div></div>
+      <div class="tpn" id="tab-all-buyers"><div style="margin-bottom:10px"><input type="text" id="mgmt-search" placeholder="Filter buyers..." oninput="renderMgmt()" style="padding:8px 11px;border:1.5px solid var(--border);border-radius:7px;width:280px"></div><div class="tw"><table><thead><tr><th>Buyer</th><th>Country</th><th>Email</th><th>Contact</th><th>Products</th><th></th></tr></thead><tbody id="mgmt-buyer-body"><tr class="lr"><td colspan="6"><div class="spin"></div></tr></tbody></table></div></div>
     </div>
- 
   </main>
 </div>
- 
-<!-- MODAL -->
-<div class="mo" id="modal" onclick="clsM(event)">
-  <div class="md">
-    <div class="mh">
-      <div>
-        <div class="mt" id="modal-title">Buyer Detail</div>
-        <div id="modal-badges" style="margin-top:5px;display:flex;gap:5px;flex-wrap:wrap"></div>
-      </div>
-      <button class="mc" onclick="clsMD()">×</button>
-    </div>
-    <div class="mb2" id="modal-body"><div class="spin"></div></div>
-  </div>
-</div>
- 
+<div class="mo" id="modal" onclick="clsM(event)"><div class="md"><div class="mh"><div><div class="mt" id="modal-title">Buyer Detail</div><div id="modal-badges" style="margin-top:5px"></div></div><button class="mc" onclick="clsMD()">×</button></div><div class="mb2" id="modal-body"><div class="spin"></div></div></div></div>
+
 <script>
 const API="http://localhost:5000/api";
-let buyersCache=[],catsCache=[],selProds=[];
-let tmrs={buyer:null,prod:null},sortSt={buyer:"",prod:"qty_desc"},cf={cat:"",prod:""};
- 
+let buyersCache=[],catsCache=[],selProds=[],sortSt={buyer:"",prod:"qty_desc",unified:"relevance"};
+let tmrs={buyer:null,prod:null,unified:null};
+
 async function af(p,o={}){const r=await fetch(API+p,{headers:{"Content-Type":"application/json"},...o});if(!r.ok)throw new Error(await r.text());return r.json();}
- 
-async function init(){
-  await chkDB();
-  await Promise.all([ldStats(),ldCats(),ldCtry()]);
-  runBS();
-}
- 
-async function chkDB(){
-  const e=document.getElementById("dbs");
-  try{await af("/stats");e.className="dbs ok";e.textContent="✓ PostgreSQL Connected";}
-  catch{e.className="dbs err";e.textContent="✗ DB Not Connected";}
-}
- 
-async function ldStats(){
-  try{const s=await af("/stats");
-    document.getElementById("stat-buyers").textContent=s.buyers;
-    document.getElementById("stat-countries").textContent=s.countries;
-    document.getElementById("stat-products").textContent=s.products;
-    document.getElementById("stat-shipments").textContent=s.shipments;
-    document.getElementById("sb-all").textContent=s.buyers;
-  }catch(e){}
-}
- 
-async function ldCats(){
-  try{
-    catsCache=await af("/categories");
-    bldSB();bldChips();
-    const counts=await af("/product-counts");
-    const bp={},bc={Vegetables:0,RTC:0,RTE:0};
-    counts.forEach(r=>{bp[r.product]=r.buyer_count;if(bc[r.category]!==undefined)bc[r.category]+=Number(r.buyer_count);});
-    ["Vegetables","RTC","RTE"].forEach(c=>document.getElementById("sb-"+c).textContent=bc[c]||0);
-    document.querySelectorAll("[data-pb]").forEach(e=>e.textContent=bp[e.dataset.pb]||0);
-  }catch(e){}
-}
- 
-async function ldCtry(){
-  try{const cs=await af("/countries");
-    ["q-country","ps-country"].forEach(id=>{const s=document.getElementById(id);cs.forEach(c=>{const o=document.createElement("option");o.value=o.textContent=c;s.appendChild(o);});});
-  }catch(e){}
-}
- 
-function bldSB(){
-  const m={Vegetables:"sb-veg-products",RTC:"sb-rtc-products",RTE:"sb-rte-products"};
-  catsCache.forEach(c=>{const e=document.getElementById(m[c.category]);if(!e)return;
-    e.innerHTML=(c.products||[]).map(p=>`<button class="cb" onclick="filterProd('${p.name}',this)">&nbsp;&nbsp;${p.name}<span class="cbg" data-pb="${p.name}">—</span></button>`).join("");
-  });
-}
- 
-function filterCat(c,p,b){cf.cat=c;cf.prod=p;document.getElementById("q-cat").value=c;sAB(b);runBS();}
-function filterProd(p,b){cf.prod=p;cf.cat="";document.getElementById("q-cat").value="";sAB(b);runBS();}
+async function init(){await chkDB();await Promise.all([ldStats(),ldCats(),ldCtry()]);runBS();}
+async function chkDB(){const e=document.getElementById("dbs");try{await af("/stats");e.className="dbs ok";e.textContent="✓ PostgreSQL Connected";}catch{e.className="dbs err";e.textContent="✗ DB Not Connected";}}
+async function ldStats(){try{const s=await af("/stats");document.getElementById("stat-buyers").textContent=s.buyers;document.getElementById("stat-countries").textContent=s.countries;document.getElementById("stat-products").textContent=s.products;document.getElementById("stat-shipments").textContent=s.shipments;document.getElementById("sb-all").textContent=s.buyers;}catch(e){}}
+async function ldCats(){try{catsCache=await af("/categories");bldSB();bldChips();const counts=await af("/product-counts");const bc={Vegetables:0,RTC:0,RTE:0};counts.forEach(r=>{if(bc[r.category]!==undefined)bc[r.category]+=Number(r.buyer_count);});["Vegetables","RTC","RTE"].forEach(c=>document.getElementById("sb-"+c).textContent=bc[c]||0);}catch(e){}}
+async function ldCtry(){try{const cs=await af("/countries");["q-country","ps-country","uni-country"].forEach(id=>{const s=document.getElementById(id);cs.forEach(c=>{const o=document.createElement("option");o.value=o.textContent=c;s.appendChild(o);});});}catch(e){}}
+function bldSB(){const m={Vegetables:"sb-veg-products",RTC:"sb-rtc-products",RTE:"sb-rte-products"};catsCache.forEach(c=>{const e=document.getElementById(m[c.category]);if(!e)return;e.innerHTML=(c.products||[]).map(p=>`<button class="cb" onclick="filterProd('${p.name}',this)">&nbsp;&nbsp;${p.name}<span class="cbg">—</span></button>`).join("");});}
+function filterCat(c,p,b){cf={cat:c,prod:p};document.getElementById("q-cat").value=c;sAB(b);runBS();}
+function filterProd(p,b){cf={cat:"",prod:p};document.getElementById("q-cat").value="";sAB(b);runBS();}
 function sAB(b){document.querySelectorAll(".cb").forEach(x=>x.classList.remove("active"));if(b)b.classList.add("active");}
- 
-function setSort(e,ctx){
-  const sc=ctx==="buyer"?"#page-search":"#page-prodsearch";
-  document.querySelectorAll(sc+" .spl").forEach(p=>p.classList.remove("active"));
-  e.classList.add("active");sortSt[ctx]=e.dataset.sort;
-  ctx==="buyer"?runBS():runPS();
-}
- 
-function dbs2(ctx){clearTimeout(tmrs[ctx]);tmrs[ctx]=setTimeout(()=>ctx==="buyer"?runBS():runPS(),350);}
- 
-async function runBS(){
-  const q=document.getElementById("q-name").value.trim();
-  const ct=document.getElementById("q-country").value;
-  const ca=document.getElementById("q-cat").value||cf.cat;
-  const pr=cf.prod;
-  const mn=document.getElementById("q-qty-min").value;
-  const mx=document.getElementById("q-qty-max").value;
-  const p=new URLSearchParams();
-  if(q)p.set("q",q);if(ct)p.set("country",ct);
-  if(pr)p.set("product",pr);else if(ca)p.set("category",ca);
-  if(mn)p.set("qty_min",mn);if(mx)p.set("qty_max",mx);
-  if(sortSt.buyer)p.set("sort_by",sortSt.buyer);
-  const tb=document.getElementById("results-tbody");
-  tb.innerHTML=`<tr class="lr"><td colspan="7"><div class="spin"></div> Searching...</td></tr>`;
-  try{const buyers=await af("/buyers?"+p);buyersCache=buyers;renderBT(buyers);}
-  catch{tb.innerHTML=`<tr class="lr"><td colspan="7" style="color:#c0392b">⚠ Cannot reach Flask server. Is app.py running?</td></tr>`;}
-}
- 
-function renderBT(buyers){
-  document.getElementById("result-count").textContent=buyers.length;
-  const tb=document.getElementById("results-tbody");
-  document.getElementById("empty-state").style.display=buyers.length===0?"block":"none";
-  if(!buyers.length){tb.innerHTML="";return;}
-  const mx=Math.max(...buyers.map(b=>Number(b.total_quantity)||0),1);
-  tb.innerHTML=buyers.map(b=>{
-    const prods=(b.products||[]).filter(Boolean);
-    const bgs=prods.slice(0,3).map(p=>{const c=gcp(p);const cl=c==="Vegetables"?"bv":c==="RTC"?"br":"be";return`<span class="badge ${cl}">${p}</span>`;}).join("")+(prods.length>3?`<span class="badge" style="background:#eee;color:#666">+${prods.length-3}</span>`:"");
-    const qty=Number(b.total_quantity)||0;
-    const bw=Math.max(4,Math.round((qty/mx)*80));
-    const u=(b.units||[]).filter(Boolean)[0]||"";
-    return`<tr>
-      <td><div class="tl" onclick="showD(${b.id})">${b.name}</div></td>
-      <td><span class="badge bc">${b.country||"—"}</span></td>
-      <td><div class="mb">${bgs||"—"}</div></td>
-      <td>${b.shipment_count||0}</td>
-      <td><div class="qbw"><div class="qb" style="width:${bw}px"></div><span class="qv">${qty?qty.toLocaleString()+" "+u:"—"}</span></div></td>
-      <td style="font-size:.8rem">${b.email?`<a href="mailto:${b.email}" style="color:var(--info)">${b.email}</a>`:"—"}</td>
-      <td><button class="btn bo bs" onclick="showD(${b.id})">View</button></td>
-    </tr>`;
-  }).join("");
-}
- 
-function clrBS(){
-  ["q-name","q-qty-min","q-qty-max"].forEach(i=>document.getElementById(i).value="");
-  document.getElementById("q-country").value="";document.getElementById("q-cat").value="";
-  cf={cat:"",prod:""};sortSt.buyer="";
-  document.querySelectorAll("#page-search .spl").forEach(p=>p.classList.remove("active"));
-  document.querySelector("#page-search .spl").classList.add("active");
-  document.querySelectorAll(".cb").forEach(b=>b.classList.remove("active"));
-  document.querySelector(".cb").classList.add("active");runBS();
-}
- 
-async function runPS(){
-  const raw=document.getElementById("ps-query").value.trim();
-  const ct=document.getElementById("ps-country").value;
-  const mn=document.getElementById("ps-qty-min").value;
-  const mx=document.getElementById("ps-qty-max").value;
-  const exTags=raw.split(" ").filter(t=>t.startsWith("-")&&t.length>1)
-    .map(t=>`<span style="background:#fde8e8;color:#c0392b;padding:2px 8px;border-radius:10px;font-size:.72rem;font-weight:700">✕ ${t.slice(1)}</span>`).join(" ");
-  document.getElementById("ps-ex-tags").innerHTML=exTags;
-  const p=new URLSearchParams();
-  if(raw)p.set("q",raw);if(ct)p.set("country",ct);
-  if(mn)p.set("qty_min",mn);if(mx)p.set("qty_max",mx);
-  p.set("sort_by",sortSt.prod||"qty_desc");
-  const tb=document.getElementById("ps-tbody");
-  if(!raw){tb.innerHTML=`<tr class="lr"><td colspan="8">Enter a search term above.</td></tr>`;document.getElementById("ps-count").textContent="—";return;}
-  tb.innerHTML=`<tr class="lr"><td colspan="8"><div class="spin"></div> Searching shipments...</td></tr>`;
-  try{const rows=await af("/search-shipments?"+p);renderPT(rows,raw);}
-  catch{tb.innerHTML=`<tr class="lr"><td colspan="8" style="color:#c0392b">⚠ Cannot reach Flask server.</td></tr>`;}
-}
- 
-function renderPT(rows,raw){
-  document.getElementById("ps-count").textContent=rows.length;
-  const tb=document.getElementById("ps-tbody");
-  document.getElementById("ps-empty").style.display=rows.length===0?"block":"none";
-  if(!rows.length){tb.innerHTML="";return;}
-  const hl=raw.split(" ").filter(t=>!t.startsWith("-")&&t.length>0);
-  function hlt(t){if(!t)return"—";let s=t;hl.forEach(k=>{const r=new RegExp(`(${k.replace(/[.*+?^${}()|[\]\\]/g,"\\$&")})`,"gi");s=s.replace(r,"<mark>$1</mark>");});return s;}
-  tb.innerHTML=rows.map(r=>{
-    const cat=r.category_name||"";const cl=cat==="Vegetables"?"bv":cat==="RTC"?"br":"be";
-    const qty=r.quantity?Number(r.quantity).toLocaleString()+" "+(r.unit||""):"—";
-    return`<tr>
-      <td style="max-width:280px;font-size:.8rem">${hlt(r.product_description)}</td>
-      <td><div class="tl" onclick="showD(${r.buyer_id})">${r.buyer_name}</div></td>
-      <td><span class="badge bc">${r.buyer_country||"—"}</span></td>
-      <td><span class="badge ${cl}">${cat}: ${r.product_name}</span></td>
-      <td style="font-weight:600">${qty}</td>
-      <td style="font-size:.8rem">${r.value_inr||"—"}</td>
-      <td style="font-size:.8rem">${r.seller||"—"}</td>
-      <td style="font-size:.78rem;color:var(--text-muted)">${r.ship_date||"—"}</td>
-    </tr>`;
-  }).join("");
-}
- 
-function clrPS(){
-  document.getElementById("ps-query").value="";document.getElementById("ps-country").value="";
-  document.getElementById("ps-qty-min").value="";document.getElementById("ps-qty-max").value="";
-  document.getElementById("ps-count").textContent="—";document.getElementById("ps-ex-tags").innerHTML="";
-  document.getElementById("ps-tbody").innerHTML=`<tr class="lr"><td colspan="8">Enter a search term above.</td></tr>`;
-}
- 
-async function showD(id){
-  document.getElementById("modal-title").textContent="Loading...";
-  document.getElementById("modal-badges").innerHTML="";
-  document.getElementById("modal-body").innerHTML='<div style="text-align:center;padding:30px"><div class="spin"></div></div>';
-  document.getElementById("modal").classList.add("open");
-  try{
-    const {buyer,shipments,contacts}=await af(`/buyers/${id}`);
-    document.getElementById("modal-title").textContent=buyer.name;
-    const ps=[...new Set(shipments.map(s=>s.product_name).filter(Boolean))];
-    document.getElementById("modal-badges").innerHTML=ps.map(p=>{
-      const s=shipments.find(x=>x.product_name===p);const cat=s?.category_name||"";
-      const cl=cat==="Vegetables"?"bv":cat==="RTC"?"br":"be";
-      return`<span class="badge ${cl}">${cat}: ${p}</span>`;
-    }).join("");
-    const sHtml=shipments.length===0?"<p style='color:var(--text-muted)'>No shipments.</p>":
-      shipments.map(s=>`<div class="shc">
-        <div class="shh"><strong style="color:var(--primary)">${s.product_name} <span class="badge ${s.category_name==="Vegetables"?"bv":s.category_name==="RTC"?"br":"be"}">${s.category_name}</span></strong>
-        <span style="font-size:.76rem;color:var(--text-muted)">${s.ship_date||"—"}</span></div>
-        <div class="shi">
-          <div><div class="sil">Shipment ID</div><div class="siv">${s.shipment_id||"—"}</div></div>
-          <div><div class="sil">HS Code</div><div class="siv">${s.hs_code||"—"}</div></div>
-          <div><div class="sil">Description</div><div class="siv" style="font-size:.76rem">${s.product_description||"—"}</div></div>
-          <div><div class="sil">Quantity</div><div class="siv"><strong>${s.quantity?Number(s.quantity).toLocaleString()+" "+(s.unit||""):"—"}</strong></div></div>
-          <div><div class="sil">Value (INR)</div><div class="siv">${s.value_inr||"—"}</div></div>
-          <div><div class="sil">Unit Price</div><div class="siv">${s.unit_price||"—"}</div></div>
-          <div><div class="sil">Seller</div><div class="siv">${s.seller||"—"}</div></div>
-          <div><div class="sil">Origin Port</div><div class="siv">${s.origin_port||"—"}</div></div>
-        </div></div>`).join("");
-    const cHtml=contacts.length===0?"":
-      `<div class="stl">Contact Persons</div>${contacts.map(c=>`<div style="display:flex;gap:16px;padding:7px 0;border-bottom:1px solid var(--border);font-size:.86rem"><div><strong>${c.person_name||"—"}</strong></div><div>${c.email?`<a href="mailto:${c.email}" style="color:var(--info)">${c.email}</a>`:"—"}</div><div style="color:var(--text-muted)">${c.contact||""}</div><div style="color:var(--text-muted)">${c.product_name||""}</div></div>`).join("")}`;
-    document.getElementById("modal-body").innerHTML=`
-      <div class="dg">
-        <div class="di"><label>Country</label><p>${buyer.country||"—"}</p></div>
-        <div class="di"><label>State</label><p>${buyer.state||"—"}</p></div>
-        <div class="di"><label>City</label><p>${buyer.city||"—"}</p></div>
-        <div class="di"><label>Port</label><p>${buyer.destination_port||"—"}</p></div>
-        <div class="di"><label>Contact</label><p>${buyer.contact||"—"}</p></div>
-        <div class="di"><label>Email</label><p>${buyer.email?`<a href="mailto:${buyer.email}">${buyer.email}</a>`:"—"}</p></div>
-        <div class="di" style="grid-column:1/-1"><label>Address</label><p>${buyer.address||"—"}</p></div>
-      </div>${cHtml}
-      <div class="stl">Shipment Records (${shipments.length})</div>${sHtml}`;
-  }catch(e){document.getElementById("modal-body").innerHTML=`<p style="color:#c0392b">Error loading.</p>`;}
-}
-function clsM(e){if(e.target===document.getElementById("modal"))clsMD();}
-function clsMD(){document.getElementById("modal").classList.remove("open");}
- 
-function bldChips(){
-  document.getElementById("product-chips").innerHTML=catsCache.flatMap(c=>{
-    const cl=c.category==="Vegetables"?"veg":c.category==="RTC"?"rtc":"rte";
-    return(c.products||[]).map(p=>`<span class="chip ${cl}" data-p="${p.name}" onclick="togChip(this,'${p.name}')">${p.name}</span>`);
-  }).join("");
-}
+function setSort(e,ctx){const sc={buyer:"#page-search",prod:"#page-prodsearch",unified:"#page-unified"}[ctx];document.querySelectorAll(sc+" .spl").forEach(p=>p.classList.remove("active"));e.classList.add("active");sortSt[ctx]=e.dataset.sort;if(ctx==="buyer")runBS();else if(ctx==="prod")runPS();else runUnified();}
+function dbs2(ctx){clearTimeout(tmrs[ctx]);tmrs[ctx]=setTimeout(()=>{if(ctx==="buyer")runBS();else if(ctx==="prod")runPS();else runUnified();},350);}
+async function runBS(){const q=document.getElementById("q-name").value.trim(),ct=document.getElementById("q-country").value,ca=document.getElementById("q-cat").value||(cf?cf.cat:""),pr=cf?cf.prod:"",mn=document.getElementById("q-qty-min").value,mx=document.getElementById("q-qty-max").value,p=new URLSearchParams();if(q)p.set("q",q);if(ct)p.set("country",ct);if(pr)p.set("product",pr);else if(ca)p.set("category",ca);if(mn)p.set("qty_min",mn);if(mx)p.set("qty_max",mx);if(sortSt.buyer)p.set("sort_by",sortSt.buyer);const tb=document.getElementById("results-tbody");tb.innerHTML=`<tr class="lr"><td colspan="7"><div class="spin"></div> Searching...</tr>`;try{const buyers=await af("/buyers?"+p);buyersCache=buyers;renderBT(buyers);}catch{tb.innerHTML=`<tr class="lr"><td colspan="7" style="color:#c0392b">⚠ Cannot reach Flask server.</tr>`;}}
+function renderBT(buyers){document.getElementById("result-count").textContent=buyers.length;const tb=document.getElementById("results-tbody");document.getElementById("empty-state").style.display=buyers.length===0?"block":"none";if(!buyers.length){tb.innerHTML="";return;}const mx=Math.max(...buyers.map(b=>Number(b.total_quantity)||0),1);tb.innerHTML=buyers.map(b=>{const prods=(b.products||[]).filter(Boolean);const bgs=prods.slice(0,3).map(p=>{const c=gcp(p);const cl=c==="Vegetables"?"bv":c==="RTC"?"br":"be";return`<span class="badge ${cl}">${p}</span>`;}).join("")+(prods.length>3?`<span class="badge" style="background:#eee;color:#666">+${prods.length-3}</span>`:"");const qty=Number(b.total_quantity)||0;const bw=Math.max(4,Math.round((qty/mx)*80));return`<tr><td class="tl" onclick="showD(${b.id})">${b.name}</td><td><span class="badge bc">${b.country||"—"}</span></td><td><div class="mb">${bgs||"—"}</div></td><td>${b.shipment_count||0}</td><td><div class="qbw"><div class="qb" style="width:${bw}px"></div><span class="qv">${qty?qty.toLocaleString()+" "+(b.units?.[0]||""):"—"}</span></div></td><td style="font-size:.8rem">${b.email?`<a href="mailto:${b.email}" style="color:var(--info)">${b.email}</a>`:"—"}</td><td><button class="btn bo bs" onclick="showD(${b.id})">View</button></td></tr>`;}).join("");}
+function clrBS(){["q-name","q-qty-min","q-qty-max"].forEach(i=>document.getElementById(i).value="");document.getElementById("q-country").value="";document.getElementById("q-cat").value="";cf={cat:"",prod:""};sortSt.buyer="";document.querySelectorAll("#page-search .spl").forEach(p=>p.classList.remove("active"));document.querySelector("#page-search .spl").classList.add("active");document.querySelectorAll(".cb").forEach(b=>b.classList.remove("active"));document.querySelector(".cb").classList.add("active");runBS();}
+async function runPS(){const raw=document.getElementById("ps-query").value.trim(),ct=document.getElementById("ps-country").value,mn=document.getElementById("ps-qty-min").value,mx=document.getElementById("ps-qty-max").value,exTags=raw.split(" ").filter(t=>t.startsWith("-")&&t.length>1).map(t=>`<span style="background:#fde8e8;color:#c0392b;padding:2px 8px;border-radius:10px;font-size:.72rem">✕ ${t.slice(1)}</span>`).join(" ");document.getElementById("ps-ex-tags").innerHTML=exTags;const p=new URLSearchParams();if(raw)p.set("q",raw);if(ct)p.set("country",ct);if(mn)p.set("qty_min",mn);if(mx)p.set("qty_max",mx);p.set("sort_by",sortSt.prod||"qty_desc");const tb=document.getElementById("ps-tbody");if(!raw){tb.innerHTML=`<tr class="lr"><td colspan="8">Enter a search term above.</tr>`;document.getElementById("ps-count").textContent="—";return;}tb.innerHTML=`<tr class="lr"><td colspan="8"><div class="spin"></div> Searching...</tr>`;try{const rows=await af("/search-shipments?"+p);renderPT(rows,raw);}catch{tb.innerHTML=`<tr class="lr"><td colspan="8" style="color:#c0392b">⚠ Error</tr>`;}}
+function renderPT(rows,raw){document.getElementById("ps-count").textContent=rows.length;const tb=document.getElementById("ps-tbody");document.getElementById("ps-empty").style.display=rows.length===0?"block":"none";if(!rows.length){tb.innerHTML="";return;}const hl=raw.split(" ").filter(t=>!t.startsWith("-")&&t.length>0);function hlt(t){if(!t)return"—";let s=t;hl.forEach(k=>{const r=new RegExp(`(${k.replace(/[.*+?^${}()|[\]\\]/g,"\\$&")})`,"gi");s=s.replace(r,"<mark>$1</mark>");});return s;}tb.innerHTML=rows.map(r=>{const cat=r.category_name||"";const cl=cat==="Vegetables"?"bv":cat==="RTC"?"br":"be";return`<tr><td style="max-width:280px">${hlt(r.product_description)}</td><td class="tl" onclick="showD(${r.buyer_id})">${r.buyer_name}</td><td><span class="badge bc">${r.buyer_country||"—"}</span></td><td><span class="badge ${cl}">${cat}: ${r.product_name}</span></td><td><strong>${Number(r.quantity).toLocaleString()} ${r.unit||""}</strong></td><td>${r.value_inr||"—"}</td><td class="seller-highlight">${r.seller||"—"}</td><td>${r.ship_date||"—"}</td></tr>`;}).join("");}
+function clrPS(){document.getElementById("ps-query").value="";document.getElementById("ps-country").value="";document.getElementById("ps-qty-min").value="";document.getElementById("ps-qty-max").value="";document.getElementById("ps-count").textContent="—";document.getElementById("ps-tbody").innerHTML=`<tr class="lr"><td colspan="8">Enter a search term above.</tr>`;}
+async function runUnified(){const q=document.getElementById("uni-query").value.trim();const ct=document.getElementById("uni-country").value;const mn=document.getElementById("uni-qty-min").value;const mx=document.getElementById("uni-qty-max").value;const p=new URLSearchParams();if(q)p.set("q",q);if(ct)p.set("country",ct);if(mn)p.set("qty_min",mn);if(mx)p.set("qty_max",mx);p.set("sort_by",sortSt.unified||"relevance");const tb=document.getElementById("uni-tbody");if(!q){tb.innerHTML=`<tr class="lr"><td colspan="7">Enter product name (e.g., okra, corn, aloo tikki, rice) or company name...</tr>`;document.getElementById("uni-count").textContent="—";return;}tb.innerHTML=`<tr class="lr"><td colspan="7"><div class="spin"></div> Searching across products, buyers & sellers...</tr>`;try{const rows=await af("/search-shipments?"+p);document.getElementById("uni-count").textContent=rows.length;document.getElementById("uni-empty").style.display=rows.length===0?"block":"none";if(!rows.length){tb.innerHTML="";return;}tb.innerHTML=rows.map(r=>{const hlTerm=q;function highlight(txt){if(!txt)return"—";const re=new RegExp(`(${hlTerm.replace(/[.*+?^${}()|[\]\\]/g,"\\$&")})`,"gi");return txt.replace(re,"<mark>$1</mark>");}return`<tr><td style="max-width:300px"><strong>${highlight(r.product_name)}</strong><br><small style="color:gray">${r.product_description?.substring(0,80)||""}</small></td><td class="tl" onclick="showD(${r.buyer_id})">${highlight(r.buyer_name)}</td><td class="seller-highlight">${highlight(r.seller)||"—"}</td><td><span class="badge bc">${r.buyer_country||"—"}</span></td><td><strong>${Number(r.quantity).toLocaleString()} ${r.unit||""}</strong></td><td>${r.value_inr||"—"}</td><td>${r.ship_date||"—"}</td></tr>`;}).join("");}catch{tb.innerHTML=`<tr class="lr"><td colspan="7" style="color:#c0392b">Error loading data</tr>`;}}
+function clrUnified(){document.getElementById("uni-query").value="";document.getElementById("uni-country").value="";document.getElementById("uni-qty-min").value="";document.getElementById("uni-qty-max").value="";document.getElementById("uni-tbody").innerHTML=`<tr class="lr"><td colspan="7">Enter product, buyer, or seller name to search...</tr>`;document.getElementById("uni-count").textContent="—";}
+async function showD(id){document.getElementById("modal-title").textContent="Loading...";document.getElementById("modal-badges").innerHTML="";document.getElementById("modal-body").innerHTML='<div style="text-align:center;padding:30px"><div class="spin"></div></div>';document.getElementById("modal").classList.add("open");try{const {buyer,shipments,contacts}=await af(`/buyers/${id}`);document.getElementById("modal-title").textContent=buyer.name;const ps=[...new Set(shipments.map(s=>s.product_name).filter(Boolean))];document.getElementById("modal-badges").innerHTML=ps.map(p=>{const s=shipments.find(x=>x.product_name===p);const cat=s?.category_name||"";const cl=cat==="Vegetables"?"bv":cat==="RTC"?"br":"be";return`<span class="badge ${cl}">${cat}: ${p}</span>`;}).join("");const sHtml=shipments.length===0?"<p>No shipments.</p>":shipments.map(s=>`<div class="shc"><div class="shh"><strong>${s.product_name}</strong><span>${s.ship_date||"—"}</span></div><div class="shi"><div><div class="sil">Seller</div><div class="siv"><mark>${s.seller||"—"}</mark></div></div><div><div class="sil">Qty</div><div class="siv"><strong>${s.quantity} ${s.unit}</strong></div></div></div></div>`).join("");document.getElementById("modal-body").innerHTML=`<div class="dg"><div class="di"><label>Country</label><p>${buyer.country||"—"}</p></div><div class="di"><label>Email</label><p>${buyer.email||"—"}</p></div></div><div class="stl">Shipments (${shipments.length})</div>${sHtml}`;}catch(e){document.getElementById("modal-body").innerHTML=`<p style="color:#c0392b">Error</p>`;}}
+function clsM(e){if(e.target===document.getElementById("modal"))clsMD();}function clsMD(){document.getElementById("modal").classList.remove("open");}
+function bldChips(){document.getElementById("product-chips").innerHTML=catsCache.flatMap(c=>{const cl=c.category==="Vegetables"?"veg":c.category==="RTC"?"rtc":"rte";return(c.products||[]).map(p=>`<span class="chip ${cl}" data-p="${p.name}" onclick="togChip(this,'${p.name}')">${p.name}</span>`);}).join("");}
 function togChip(e,p){e.classList.toggle("selected");selProds.includes(p)?selProds=selProds.filter(x=>x!==p):selProds.push(p);}
- 
-async function addBuyer(){
-  const name=document.getElementById("f-name").value.trim();
-  const ct=document.getElementById("f-country").value.trim();
-  const ae=document.getElementById("form-alert");
-  if(!name||!ct){ae.innerHTML='<div class="al ale">Name and country are required.</div>';return;}
-  const pl={name,country:ct,state:document.getElementById("f-state").value.trim(),city:document.getElementById("f-city").value.trim(),
-    address:document.getElementById("f-address").value.trim(),contact:document.getElementById("f-contact").value.trim(),
-    email:document.getElementById("f-email").value.trim(),destination_port:document.getElementById("f-port").value.trim(),
-    value_inr:document.getElementById("f-value").value.trim(),unit:document.getElementById("f-unit").value,
-    products:selProds,person_name:document.getElementById("f-person").value.trim(),person_email:document.getElementById("f-person-email").value.trim()};
-  try{const r=await af("/buyers",{method:"POST",body:JSON.stringify(pl)});
-    ae.innerHTML=`<div class="al als">✓ "${name}" saved! Linked to ${r.products_linked} product(s).</div>`;
-    clrForm();ldStats();setTimeout(()=>ae.innerHTML="",4000);
-  }catch(e){ae.innerHTML=`<div class="al ale">Error: ${e.message}</div>`;}
-}
- 
-function clrForm(){
-  ["f-name","f-country","f-state","f-city","f-address","f-contact","f-email","f-port","f-value","f-person","f-person-email"]
-    .forEach(i=>document.getElementById(i).value="");
-  document.getElementById("f-unit").value="";selProds=[];
-  document.querySelectorAll(".chip").forEach(c=>c.classList.remove("selected"));
-}
- 
-async function ldMgmt(){
-  try{const counts=await af("/product-counts");
-    document.getElementById("product-table-body").innerHTML=counts.map(r=>{
-      const cl=r.category==="Vegetables"?"bv":r.category==="RTC"?"br":"be";
-      return`<tr><td><strong>${r.product}</strong></td><td><span class="badge ${cl}">${r.category}</span></td><td>${r.buyer_count}</td></tr>`;
-    }).join("");
-  }catch(e){}
-  renderMgmt();
-}
- 
-async function renderMgmt(){
-  const q=(document.getElementById("mgmt-search")?.value||"").toLowerCase();
-  const tb=document.getElementById("mgmt-buyer-body");
-  try{const buyers=await af("/buyers"+(q?`?q=${encodeURIComponent(q)}`:""));
-    tb.innerHTML=buyers.map(b=>`<tr>
-      <td><div class="tl" onclick="showD(${b.id})">${b.name}</div></td>
-      <td>${b.country||"—"}</td><td style="font-size:.8rem">${b.email||"—"}</td>
-      <td style="font-size:.8rem">${b.contact||"—"}</td>
-      <td style="font-size:.76rem">${(b.products||[]).filter(Boolean).join(", ")||"—"}</td>
-      <td><button class="btn bs bd" onclick="delBuyer(${b.id},'${b.name.replace(/'/g,"\\'")}')">Delete</button></td>
-    </tr>`).join("");
-  }catch{tb.innerHTML=`<tr class="lr"><td colspan="6" style="color:#c0392b">Error.</td></tr>`;}
-}
- 
-async function delBuyer(id,name){
-  if(!confirm(`Delete "${name}" and all records?`))return;
-  try{await af(`/buyers/${id}`,{method:"DELETE"});renderMgmt();ldStats();runBS();}
-  catch(e){alert("Error: "+e.message);}
-}
- 
-function expCSV(){
-  const h=["Buyer Name","Country","State","City","Email","Contact","Products","Total Qty","Shipments"];
-  const l=[h.join(","),...buyersCache.map(b=>{
-    const p=(b.products||[]).filter(Boolean).join("; ");
-    return[b.name,b.country,b.state,b.city,b.email,b.contact,p,b.total_quantity,b.shipment_count]
-      .map(v=>`"${(v||"").toString().replace(/"/g,'""')}"`).join(",");
-  })];
-  const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([l.join("\n")],{type:"text/csv"}));a.download="food_suppliers.csv";a.click();
-}
- 
+async function addBuyer(){const name=document.getElementById("f-name").value.trim();const ct=document.getElementById("f-country").value.trim();const ae=document.getElementById("form-alert");if(!name||!ct){ae.innerHTML='<div class="al ale">Name and country required.</div>';return;}const pl={name,country:ct,state:document.getElementById("f-state").value.trim(),city:document.getElementById("f-city").value.trim(),address:document.getElementById("f-address").value.trim(),contact:document.getElementById("f-contact").value.trim(),email:document.getElementById("f-email").value.trim(),destination_port:document.getElementById("f-port").value.trim(),value_inr:document.getElementById("f-value").value.trim(),unit:document.getElementById("f-unit").value,products:selProds,person_name:document.getElementById("f-person").value.trim(),person_email:document.getElementById("f-person-email").value.trim()};try{const r=await af("/buyers",{method:"POST",body:JSON.stringify(pl)});ae.innerHTML=`<div class="al als">✓ Saved! Linked to ${r.products_linked} products.</div>`;clrForm();ldStats();setTimeout(()=>ae.innerHTML="",4000);}catch(e){ae.innerHTML=`<div class="al ale">Error: ${e.message}</div>`;}}
+function clrForm(){["f-name","f-country","f-state","f-city","f-address","f-contact","f-email","f-port","f-value","f-person","f-person-email"].forEach(i=>document.getElementById(i).value="");document.getElementById("f-unit").value="";selProds=[];document.querySelectorAll(".chip").forEach(c=>c.classList.remove("selected"));}
+async function ldMgmt(){try{const counts=await af("/product-counts");document.getElementById("product-table-body").innerHTML=counts.map(r=>`<tr><td><strong>${r.product}</strong></td><td><span class="badge ${r.category==="Vegetables"?"bv":r.category==="RTC"?"br":"be"}">${r.category}</span></td><td>${r.buyer_count}</td></tr>`).join("");}catch(e){}renderMgmt();}
+async function renderMgmt(){const q=document.getElementById("mgmt-search")?.value||"";try{const buyers=await af("/buyers"+(q?`?q=${encodeURIComponent(q)}`:""));document.getElementById("mgmt-buyer-body").innerHTML=buyers.map(b=>`<tr><td class="tl" onclick="showD(${b.id})">${b.name}</td><td>${b.country||"—"}</td><td>${b.email||"—"}</td><td>${b.contact||"—"}</td><td>${(b.products||[]).slice(0,3).join(", ")}</td><td><button class="btn bs bd" onclick="delBuyer(${b.id},'${b.name.replace(/'/g,"\\'")}')">Delete</button></td></tr>`).join("");}catch(e){}}
+async function delBuyer(id,name){if(!confirm(`Delete "${name}"?`))return;try{await af(`/buyers/${id}`,{method:"DELETE"});renderMgmt();ldStats();runBS();}catch(e){alert("Error");}}
+function expCSV(){const h=["Buyer Name","Country","Products","Total Qty","Shipments"];const l=[h.join(","),...buyersCache.map(b=>`"${b.name}","${b.country||""}","${(b.products||[]).join("; ")}",${b.total_quantity||0},${b.shipment_count||0}`.replace(/"/g,'""'))];const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([l.join("\n")],{type:"text/csv"}));a.download="food_suppliers.csv";a.click();}
 function gcp(p){for(const c of catsCache)if((c.products||[]).some(x=>x.name===p))return c.category;return"";}
- 
-function showPage(id,btn){
-  document.querySelectorAll(".pg").forEach(p=>p.classList.remove("active"));
-  document.querySelectorAll(".hn button").forEach(b=>b.classList.remove("active"));
-  document.getElementById("page-"+id).classList.add("active");if(btn)btn.classList.add("active");
-  if(id==="manage")ldMgmt();
-}
-function showTab(id,btn){
-  document.querySelectorAll(".tpn").forEach(p=>p.classList.remove("active"));
-  document.querySelectorAll(".tb").forEach(b=>b.classList.remove("active"));
-  document.getElementById(id).classList.add("active");if(btn)btn.classList.add("active");
-}
-init();
+function showPage(id,btn){document.querySelectorAll(".pg").forEach(p=>p.classList.remove("active"));document.querySelectorAll(".hn button").forEach(b=>b.classList.remove("active"));document.getElementById("page-"+id).classList.add("active");if(btn)btn.classList.add("active");if(id==="manage")ldMgmt();if(id==="unified")runUnified();}
+function showTab(id,btn){document.querySelectorAll(".tpn").forEach(p=>p.classList.remove("active"));document.querySelectorAll(".tb").forEach(b=>b.classList.remove("active"));document.getElementById(id).classList.add("active");if(btn)btn.classList.add("active");}
+let cf={cat:"",prod:""};init();
 </script>
 </body>
 </html>
