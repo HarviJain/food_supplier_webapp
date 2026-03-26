@@ -3,856 +3,597 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Food Supplier Database</title>
+<title>Food Supplier Database v2</title>
 <style>
-  :root {
-    --primary: #1a5c3a;
-    --primary-light: #2d8a57;
-    --accent: #f0a500;
-    --accent-light: #ffd166;
-    --bg: #f4f7f4;
-    --card: #ffffff;
-    --border: #d6e4da;
-    --text: #1a2e1f;
-    --text-muted: #607060;
-    --danger: #c0392b;
-    --info: #2980b9;
-    --shadow: 0 2px 12px rgba(0,0,0,0.08);
-  }
-  * { box-sizing: border-box; margin: 0; padding: 0; }
-  body { font-family: 'Segoe UI', system-ui, sans-serif; background: var(--bg); color: var(--text); min-height: 100vh; }
-
-  header {
-    background: var(--primary); color: #fff; padding: 0 28px;
-    display: flex; align-items: center; justify-content: space-between;
-    height: 60px; box-shadow: 0 2px 8px rgba(0,0,0,0.2);
-    position: sticky; top: 0; z-index: 100;
-  }
-  header h1 { font-size: 1.2rem; font-weight: 700; }
-  header h1 span { color: var(--accent-light); }
-  .header-nav { display: flex; gap: 6px; }
-  .header-nav button {
-    background: transparent; border: 1.5px solid rgba(255,255,255,0.4);
-    color: #fff; padding: 6px 16px; border-radius: 6px; cursor: pointer;
-    font-size: 0.85rem; font-weight: 500; transition: all 0.2s;
-  }
-  .header-nav button:hover, .header-nav button.active {
-    background: rgba(255,255,255,0.18); border-color: #fff;
-  }
-  .db-status {
-    font-size: 0.75rem; padding: 3px 10px; border-radius: 10px;
-    font-weight: 600; display: flex; align-items: center; gap: 5px;
-  }
-  .db-status.ok  { background: #2d8a57; color: #fff; }
-  .db-status.err { background: #c0392b; color: #fff; }
-  .db-status.loading { background: rgba(255,255,255,0.2); color: #fff; }
-
-  .app { display: flex; height: calc(100vh - 60px); }
-  .sidebar {
-    width: 260px; min-width: 260px; background: var(--card);
-    border-right: 1px solid var(--border); overflow-y: auto; padding: 16px 0;
-  }
-  .main { flex: 1; overflow-y: auto; padding: 24px; }
-
-  .sidebar-label {
-    font-size: 0.7rem; font-weight: 700; letter-spacing: 1px;
-    text-transform: uppercase; color: var(--text-muted); padding: 8px 18px 4px;
-  }
-  .cat-btn {
-    width: 100%; text-align: left; padding: 8px 18px 8px 28px;
-    background: none; border: none; cursor: pointer; font-size: 0.88rem;
-    color: var(--text); border-left: 3px solid transparent;
-    transition: all 0.15s; display: flex; align-items: center; gap: 8px;
-  }
-  .cat-btn:hover { background: var(--bg); }
-  .cat-btn.active { border-left-color: var(--primary); background: #e8f5ee; color: var(--primary); font-weight: 600; }
-  .cat-badge {
-    margin-left: auto; background: var(--bg); color: var(--text-muted);
-    font-size: 0.72rem; padding: 1px 7px; border-radius: 10px;
-  }
-  .cat-header {
-    padding: 10px 18px 5px; font-weight: 700; font-size: 0.8rem;
-    display: flex; align-items: center; gap: 6px; color: var(--text);
-  }
-  .cat-dot { width: 10px; height: 10px; border-radius: 50%; }
-  .dot-veg { background: #1a5c3a; }
-  .dot-rtc { background: #7b2d8b; }
-  .dot-rte { background: #c0392b; }
-
-  .page { display: none; }
-  .page.active { display: block; }
-  .page-title { font-size: 1.35rem; font-weight: 800; color: var(--primary); margin-bottom: 6px; }
-  .page-subtitle { font-size: 0.9rem; color: var(--text-muted); margin-bottom: 20px; }
-
-  .stats-row { display: flex; gap: 16px; margin-bottom: 24px; flex-wrap: wrap; }
-  .stat-card {
-    background: var(--card); border-radius: 10px; padding: 18px 22px;
-    box-shadow: var(--shadow); flex: 1; min-width: 140px;
-    border-top: 3px solid var(--primary);
-  }
-  .stat-card.accent { border-top-color: var(--accent); }
-  .stat-card.rtc    { border-top-color: #7b2d8b; }
-  .stat-card.rte    { border-top-color: #c0392b; }
-  .stat-num { font-size: 2rem; font-weight: 800; color: var(--primary); line-height: 1; }
-  .stat-card.accent .stat-num { color: var(--accent); }
-  .stat-card.rtc .stat-num { color: #7b2d8b; }
-  .stat-card.rte .stat-num { color: #c0392b; }
-  .stat-label { font-size: 0.78rem; color: var(--text-muted); margin-top: 4px; }
-
-  .search-box { background: var(--card); border-radius: 10px; padding: 18px 20px; box-shadow: var(--shadow); margin-bottom: 20px; }
-  .search-row { display: flex; gap: 10px; flex-wrap: wrap; align-items: flex-end; }
-  .search-group { display: flex; flex-direction: column; gap: 4px; flex: 1; min-width: 160px; }
-  .search-group label { font-size: 0.75rem; font-weight: 600; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.5px; }
-  .search-group input, .search-group select {
-    padding: 9px 12px; border: 1.5px solid var(--border); border-radius: 7px;
-    font-size: 0.9rem; background: var(--bg); color: var(--text); transition: border-color 0.2s;
-  }
-  .search-group input:focus, .search-group select:focus { outline: none; border-color: var(--primary); background: #fff; }
-
-  .btn { padding: 9px 20px; border-radius: 7px; border: none; cursor: pointer; font-size: 0.88rem; font-weight: 600; transition: all 0.2s; }
-  .btn-primary { background: var(--primary); color: #fff; }
-  .btn-primary:hover { background: var(--primary-light); }
-  .btn-accent  { background: var(--accent); color: #1a1a1a; }
-  .btn-danger  { background: var(--danger); color: #fff; }
-  .btn-sm      { padding: 5px 12px; font-size: 0.8rem; }
-  .btn-outline { background: transparent; border: 1.5px solid var(--border); color: var(--text); }
-  .btn-outline:hover { border-color: var(--primary); color: var(--primary); }
-
-  .results-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; }
-  .results-count { font-size: 0.85rem; color: var(--text-muted); }
-  .results-count strong { color: var(--primary); }
-
-  .table-wrap { background: var(--card); border-radius: 10px; box-shadow: var(--shadow); overflow: hidden; }
-  table { width: 100%; border-collapse: collapse; font-size: 0.86rem; }
-  thead th {
-    background: var(--primary); color: #fff; padding: 10px 14px;
-    text-align: left; font-weight: 600; font-size: 0.78rem; letter-spacing: 0.3px; white-space: nowrap;
-  }
-  tbody tr { border-bottom: 1px solid var(--border); transition: background 0.1s; }
-  tbody tr:hover { background: #f0f8f3; }
-  tbody td { padding: 9px 14px; vertical-align: top; }
-  .td-name { font-weight: 600; color: var(--primary); cursor: pointer; }
-  .td-name:hover { text-decoration: underline; }
-
-  .badge { display: inline-block; padding: 2px 9px; border-radius: 10px; font-size: 0.72rem; font-weight: 700; white-space: nowrap; }
-  .badge-veg     { background: #d4edda; color: #1a5c3a; }
-  .badge-rtc     { background: #e8d5f0; color: #7b2d8b; }
-  .badge-rte     { background: #fde8e8; color: #c0392b; }
-  .badge-country { background: #d5e8f5; color: #1a4c7b; }
-  .multi-badge   { display: flex; flex-wrap: wrap; gap: 4px; }
-
-  .modal-overlay {
-    display: none; position: fixed; inset: 0;
-    background: rgba(0,0,0,0.5); z-index: 1000;
-    align-items: center; justify-content: center;
-  }
-  .modal-overlay.open { display: flex; }
-  .modal {
-    background: var(--card); border-radius: 14px; width: 780px; max-width: 95vw;
-    max-height: 90vh; overflow-y: auto; box-shadow: 0 20px 60px rgba(0,0,0,0.3);
-  }
-  .modal-header {
-    padding: 20px 24px 14px; border-bottom: 1px solid var(--border);
-    display: flex; align-items: flex-start; justify-content: space-between; gap: 12px;
-    position: sticky; top: 0; background: var(--card); z-index: 1;
-  }
-  .modal-title { font-size: 1.1rem; font-weight: 700; color: var(--primary); }
-  .modal-close { background: none; border: none; font-size: 1.4rem; cursor: pointer; color: var(--text-muted); }
-  .modal-body  { padding: 20px 24px; }
-
-  .detail-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-bottom: 18px; }
-  .detail-item label { font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.5px; color: var(--text-muted); font-weight: 600; }
-  .detail-item p { font-size: 0.9rem; margin-top: 2px; }
-  .section-title {
-    font-size: 0.8rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px;
-    color: var(--text-muted); margin: 18px 0 10px; padding-bottom: 6px; border-bottom: 1px solid var(--border);
-  }
-
-  .shipment-card { border: 1px solid var(--border); border-radius: 8px; padding: 12px 14px; margin-bottom: 10px; }
-  .shipment-card-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
-  .shipment-info { display: grid; grid-template-columns: repeat(auto-fill, minmax(160px,1fr)); gap: 8px; }
-  .si-label { font-size: 0.7rem; color: var(--text-muted); font-weight: 600; text-transform: uppercase; }
-  .si-val   { font-size: 0.85rem; }
-
-  .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
-  .form-group { display: flex; flex-direction: column; gap: 4px; }
-  .form-group.full { grid-column: 1 / -1; }
-  .form-group label { font-size: 0.75rem; font-weight: 600; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.5px; }
-  .form-group input, .form-group select, .form-group textarea {
-    padding: 9px 12px; border: 1.5px solid var(--border); border-radius: 7px;
-    font-size: 0.9rem; background: #fff; color: var(--text); font-family: inherit; transition: border-color 0.2s;
-  }
-  .form-group input:focus, .form-group select:focus, .form-group textarea:focus { outline: none; border-color: var(--primary); }
-  .form-group textarea { resize: vertical; min-height: 70px; }
-  .form-actions { display: flex; gap: 10px; justify-content: flex-end; margin-top: 20px; padding-top: 16px; border-top: 1px solid var(--border); }
-
-  .chip-row { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 4px; }
-  .chip {
-    padding: 5px 13px; border-radius: 16px; font-size: 0.78rem; font-weight: 600;
-    cursor: pointer; border: 1.5px solid transparent; transition: all 0.15s; user-select: none;
-  }
-  .chip.veg { background: #d4edda; color: #1a5c3a; border-color: #b8ddc4; }
-  .chip.rtc { background: #e8d5f0; color: #7b2d8b; border-color: #d4b0e8; }
-  .chip.rte { background: #fde8e8; color: #c0392b; border-color: #f5c0c0; }
-  .chip.selected { box-shadow: 0 0 0 2px currentColor; font-weight: 800; }
-
-  .tabs { display: flex; border-bottom: 2px solid var(--border); margin-bottom: 20px; }
-  .tab-btn {
-    padding: 10px 20px; border: none; background: none; cursor: pointer;
-    font-size: 0.88rem; font-weight: 600; color: var(--text-muted);
-    border-bottom: 2px solid transparent; margin-bottom: -2px; transition: all 0.2s;
-  }
-  .tab-btn.active { color: var(--primary); border-bottom-color: var(--primary); }
-  .tab-pane { display: none; }
-  .tab-pane.active { display: block; }
-
-  .alert { padding: 10px 14px; border-radius: 7px; margin-bottom: 12px; font-size: 0.88rem; }
-  .alert-success { background: #d4edda; color: #155724; }
-  .alert-error   { background: #f8d7da; color: #721c24; }
-
-  .spinner { display: inline-block; width: 16px; height: 16px; border: 2px solid var(--border); border-top-color: var(--primary); border-radius: 50%; animation: spin 0.7s linear infinite; }
-  @keyframes spin { to { transform: rotate(360deg); } }
-
-  .empty-state { text-align: center; padding: 60px 20px; color: var(--text-muted); }
-  .empty-state .icon { font-size: 3rem; margin-bottom: 12px; }
-
-  .loading-row td { text-align: center; padding: 30px; color: var(--text-muted); }
+  :root{--primary:#1a5c3a;--primary-light:#2d8a57;--accent:#f0a500;--accent-light:#ffd166;--bg:#f4f7f4;--card:#fff;--border:#d6e4da;--text:#1a2e1f;--text-muted:#607060;--danger:#c0392b;--info:#2980b9;--shadow:0 2px 12px rgba(0,0,0,.08)}
+  *{box-sizing:border-box;margin:0;padding:0}body{font-family:'Segoe UI',system-ui,sans-serif;background:var(--bg);color:var(--text)}
+  header{background:var(--primary);color:#fff;padding:0 24px;display:flex;align-items:center;justify-content:space-between;height:60px;box-shadow:0 2px 8px rgba(0,0,0,.2);position:sticky;top:0;z-index:100}
+  header h1{font-size:1.15rem;font-weight:700}header h1 span{color:var(--accent-light)}
+  .hr{display:flex;align-items:center;gap:10px}
+  .dbs{font-size:.75rem;padding:3px 10px;border-radius:10px;font-weight:600}
+  .dbs.ok{background:#2d8a57;color:#fff}.dbs.err{background:#c0392b;color:#fff}.dbs.loading{background:rgba(255,255,255,.2);color:#fff}
+  .hn{display:flex;gap:5px}
+  .hn button{background:transparent;border:1.5px solid rgba(255,255,255,.4);color:#fff;padding:6px 14px;border-radius:6px;cursor:pointer;font-size:.83rem;font-weight:500;transition:all .2s}
+  .hn button:hover,.hn button.active{background:rgba(255,255,255,.18);border-color:#fff}
+  .app{display:flex;height:calc(100vh - 60px)}
+  .sb{width:250px;min-width:250px;background:var(--card);border-right:1px solid var(--border);overflow-y:auto;padding:14px 0}
+  .mn{flex:1;overflow-y:auto;padding:22px}
+  .sl{font-size:.68rem;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:var(--text-muted);padding:8px 16px 4px}
+  .cb{width:100%;text-align:left;padding:7px 16px 7px 26px;background:none;border:none;cursor:pointer;font-size:.86rem;color:var(--text);border-left:3px solid transparent;transition:all .15s;display:flex;align-items:center;gap:7px}
+  .cb:hover{background:var(--bg)}.cb.active{border-left-color:var(--primary);background:#e8f5ee;color:var(--primary);font-weight:600}
+  .cbg{margin-left:auto;background:var(--bg);color:var(--text-muted);font-size:.7rem;padding:1px 7px;border-radius:10px}
+  .ch{padding:9px 16px 4px;font-weight:700;font-size:.78rem;display:flex;align-items:center;gap:6px;color:var(--text)}
+  .cd{width:10px;height:10px;border-radius:50%}.dv{background:#1a5c3a}.dr{background:#7b2d8b}.de{background:#c0392b}
+  .pg{display:none}.pg.active{display:block}
+  .pt{font-size:1.3rem;font-weight:800;color:var(--primary);margin-bottom:5px}
+  .ps2{font-size:.88rem;color:var(--text-muted);margin-bottom:18px}
+  .sr{display:flex;gap:14px;margin-bottom:20px;flex-wrap:wrap}
+  .sc{background:var(--card);border-radius:10px;padding:16px 20px;box-shadow:var(--shadow);flex:1;min-width:130px;border-top:3px solid var(--primary)}
+  .sc.acc{border-top-color:var(--accent)}.sc.rtc{border-top-color:#7b2d8b}.sc.rte{border-top-color:#c0392b}
+  .sn{font-size:1.9rem;font-weight:800;color:var(--primary);line-height:1}
+  .sc.acc .sn{color:var(--accent)}.sc.rtc .sn{color:#7b2d8b}.sc.rte .sn{color:#c0392b}
+  .skl{font-size:.75rem;color:var(--text-muted);margin-top:3px}
+  .bx{background:var(--card);border-radius:10px;padding:16px 18px;box-shadow:var(--shadow);margin-bottom:16px}
+  .bt{font-size:.72rem;font-weight:700;text-transform:uppercase;letter-spacing:.5px;color:var(--text-muted);margin-bottom:10px}
+  .rw{display:flex;gap:8px;flex-wrap:wrap;align-items:flex-end}
+  .sg{display:flex;flex-direction:column;gap:3px;flex:1;min-width:140px}
+  .sg label{font-size:.72rem;font-weight:600;color:var(--text-muted);text-transform:uppercase;letter-spacing:.4px}
+  .sg input,.sg select{padding:8px 11px;border:1.5px solid var(--border);border-radius:7px;font-size:.88rem;background:var(--bg);color:var(--text);transition:border-color .2s;font-family:inherit}
+  .sg input:focus,.sg select:focus{outline:none;border-color:var(--primary);background:#fff}
+  .tip{font-size:.7rem;color:var(--text-muted);margin-top:3px}
+  .tip code{background:#e8f5ee;color:var(--primary);padding:1px 5px;border-radius:3px;font-size:.7rem}
+  .fr{display:flex;gap:8px;flex-wrap:wrap;align-items:flex-end;border-top:1px solid var(--border);margin-top:12px;padding-top:12px}
+  .fl{font-size:.7rem;font-weight:700;text-transform:uppercase;letter-spacing:.4px;color:var(--text-muted);white-space:nowrap;align-self:flex-end;padding-bottom:10px}
+  .btn{padding:8px 18px;border-radius:7px;border:none;cursor:pointer;font-size:.86rem;font-weight:600;transition:all .2s}
+  .bp{background:var(--primary);color:#fff}.bp:hover{background:var(--primary-light)}
+  .bd{background:var(--danger);color:#fff}.bs{padding:5px 11px;font-size:.78rem}
+  .bo{background:transparent;border:1.5px solid var(--border);color:var(--text)}.bo:hover{border-color:var(--primary);color:var(--primary)}
+  .rh{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}
+  .rc{font-size:.83rem;color:var(--text-muted)}.rc strong{color:var(--primary)}
+  .sp{display:flex;gap:5px;flex-wrap:wrap}
+  .spl{padding:4px 11px;border-radius:12px;font-size:.75rem;font-weight:600;cursor:pointer;border:1.5px solid var(--border);background:var(--card);color:var(--text-muted);transition:all .15s}
+  .spl:hover{border-color:var(--primary);color:var(--primary)}.spl.active{background:var(--primary);color:#fff;border-color:var(--primary)}
+  .tw{background:var(--card);border-radius:10px;box-shadow:var(--shadow);overflow:hidden}
+  table{width:100%;border-collapse:collapse;font-size:.85rem}
+  thead th{background:var(--primary);color:#fff;padding:9px 13px;text-align:left;font-weight:600;font-size:.76rem;letter-spacing:.3px;white-space:nowrap}
+  tbody tr{border-bottom:1px solid var(--border);transition:background .1s}tbody tr:hover{background:#f0f8f3}
+  tbody td{padding:9px 13px;vertical-align:top}
+  .tl{font-weight:600;color:var(--primary);cursor:pointer}.tl:hover{text-decoration:underline}
+  .badge{display:inline-block;padding:2px 8px;border-radius:10px;font-size:.7rem;font-weight:700;white-space:nowrap}
+  .bv{background:#d4edda;color:#1a5c3a}.br{background:#e8d5f0;color:#7b2d8b}.be{background:#fde8e8;color:#c0392b}.bc{background:#d5e8f5;color:#1a4c7b}
+  .mb{display:flex;flex-wrap:wrap;gap:3px}
+  .qbw{display:flex;align-items:center;gap:6px}.qb{height:6px;border-radius:3px;background:var(--primary-light);min-width:4px}.qv{font-size:.75rem;color:var(--text-muted);white-space:nowrap}
+  .mo{display:none;position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:1000;align-items:center;justify-content:center}.mo.open{display:flex}
+  .md{background:var(--card);border-radius:14px;width:800px;max-width:96vw;max-height:90vh;overflow-y:auto;box-shadow:0 20px 60px rgba(0,0,0,.3)}
+  .mh{padding:18px 22px 12px;border-bottom:1px solid var(--border);display:flex;align-items:flex-start;justify-content:space-between;gap:12px;position:sticky;top:0;background:var(--card);z-index:1}
+  .mt{font-size:1.05rem;font-weight:700;color:var(--primary)}.mc{background:none;border:none;font-size:1.4rem;cursor:pointer;color:var(--text-muted)}
+  .mb2{padding:20px 22px}
+  .dg{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:16px}
+  .di label{font-size:.7rem;text-transform:uppercase;letter-spacing:.5px;color:var(--text-muted);font-weight:600}.di p{font-size:.88rem;margin-top:2px}
+  .stl{font-size:.78rem;font-weight:700;text-transform:uppercase;letter-spacing:.5px;color:var(--text-muted);margin:16px 0 8px;padding-bottom:5px;border-bottom:1px solid var(--border)}
+  .shc{border:1px solid var(--border);border-radius:8px;padding:11px 13px;margin-bottom:8px}
+  .shh{display:flex;justify-content:space-between;align-items:center;margin-bottom:7px}
+  .shi{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:7px}
+  .sil{font-size:.68rem;color:var(--text-muted);font-weight:600;text-transform:uppercase}.siv{font-size:.83rem}
+  .fg{display:grid;grid-template-columns:1fr 1fr;gap:12px}.fgi{display:flex;flex-direction:column;gap:3px}.fgi.full{grid-column:1/-1}
+  .fgi label{font-size:.72rem;font-weight:600;color:var(--text-muted);text-transform:uppercase;letter-spacing:.4px}
+  .fgi input,.fgi select,.fgi textarea{padding:8px 11px;border:1.5px solid var(--border);border-radius:7px;font-size:.88rem;background:#fff;color:var(--text);font-family:inherit;transition:border-color .2s}
+  .fgi input:focus,.fgi select:focus,.fgi textarea:focus{outline:none;border-color:var(--primary)}
+  .fgi textarea{resize:vertical;min-height:65px}
+  .fa{display:flex;gap:8px;justify-content:flex-end;margin-top:18px;padding-top:14px;border-top:1px solid var(--border)}
+  .cr{display:flex;flex-wrap:wrap;gap:5px;margin-top:4px}
+  .chip{padding:4px 12px;border-radius:14px;font-size:.76rem;font-weight:600;cursor:pointer;border:1.5px solid transparent;transition:all .15s;user-select:none}
+  .chip.veg{background:#d4edda;color:#1a5c3a;border-color:#b8ddc4}.chip.rtc{background:#e8d5f0;color:#7b2d8b;border-color:#d4b0e8}.chip.rte{background:#fde8e8;color:#c0392b;border-color:#f5c0c0}
+  .chip.selected{box-shadow:0 0 0 2px currentColor;font-weight:800}
+  .tabs{display:flex;border-bottom:2px solid var(--border);margin-bottom:18px}
+  .tb{padding:9px 18px;border:none;background:none;cursor:pointer;font-size:.86rem;font-weight:600;color:var(--text-muted);border-bottom:2px solid transparent;margin-bottom:-2px;transition:all .2s}
+  .tb.active{color:var(--primary);border-bottom-color:var(--primary)}
+  .tpn{display:none}.tpn.active{display:block}
+  .al{padding:9px 13px;border-radius:7px;margin-bottom:10px;font-size:.86rem}
+  .als{background:#d4edda;color:#155724}.ale{background:#f8d7da;color:#721c24}
+  .spin{display:inline-block;width:15px;height:15px;border:2px solid var(--border);border-top-color:var(--primary);border-radius:50%;animation:sp .7s linear infinite}
+  @keyframes sp{to{transform:rotate(360deg)}}
+  .lr td{text-align:center;padding:28px;color:var(--text-muted)}
+  .es{text-align:center;padding:50px 20px;color:var(--text-muted)}.es .ico{font-size:2.8rem;margin-bottom:10px}
+  mark{background:#fff3cd;color:#856404;border-radius:2px;padding:0 2px}
 </style>
 </head>
 <body>
-
 <header>
   <h1>🌿 Food Supplier <span>Database</span></h1>
-  <div style="display:flex;align-items:center;gap:12px">
-    <div class="db-status loading" id="db-status">⏳ Connecting...</div>
-    <nav class="header-nav">
-      <button class="active" onclick="showPage('search',this)">🔍 Search</button>
+  <div class="hr">
+    <div class="dbs loading" id="dbs">⏳ Connecting...</div>
+    <nav class="hn">
+      <button class="active" onclick="showPage('search',this)">🔍 Buyers</button>
+      <button onclick="showPage('prodsearch',this)">🏷 Product Search</button>
       <button onclick="showPage('add',this)">➕ Add Buyer</button>
       <button onclick="showPage('manage',this)">⚙️ Manage</button>
     </nav>
   </div>
 </header>
-
 <div class="app">
-  <!-- SIDEBAR -->
-  <aside class="sidebar">
-    <div class="sidebar-label">Filter by Category</div>
-    <button class="cat-btn active" onclick="filterCat('','',this)">
-      📦 All Buyers <span class="cat-badge" id="sb-all">—</span>
-    </button>
-
-    <div class="cat-header"><span class="cat-dot dot-veg"></span> VEGETABLES</div>
-    <button class="cat-btn" onclick="filterCat('Vegetables','',this)">
-      🥦 All Vegetables <span class="cat-badge" id="sb-Vegetables">—</span>
-    </button>
+  <aside class="sb">
+    <div class="sl">Filter by Category</div>
+    <button class="cb active" onclick="filterCat('','',this)">📦 All Buyers <span class="cbg" id="sb-all">—</span></button>
+    <div class="ch"><span class="cd dv"></span> VEGETABLES</div>
+    <button class="cb" onclick="filterCat('Vegetables','',this)">🥦 All Vegetables <span class="cbg" id="sb-Vegetables">—</span></button>
     <div id="sb-veg-products"></div>
-
-    <div class="cat-header"><span class="cat-dot dot-rtc"></span> RTC</div>
-    <button class="cat-btn" onclick="filterCat('RTC','',this)">
-      🍟 All RTC <span class="cat-badge" id="sb-RTC">—</span>
-    </button>
+    <div class="ch"><span class="cd dr"></span> RTC</div>
+    <button class="cb" onclick="filterCat('RTC','',this)">🍟 All RTC <span class="cbg" id="sb-RTC">—</span></button>
     <div id="sb-rtc-products"></div>
-
-    <div class="cat-header"><span class="cat-dot dot-rte"></span> RTE</div>
-    <button class="cat-btn" onclick="filterCat('RTE','',this)">
-      🍛 All RTE <span class="cat-badge" id="sb-RTE">—</span>
-    </button>
+    <div class="ch"><span class="cd de"></span> RTE</div>
+    <button class="cb" onclick="filterCat('RTE','',this)">🍛 All RTE <span class="cbg" id="sb-RTE">—</span></button>
     <div id="sb-rte-products"></div>
   </aside>
-
-  <main class="main">
-
-    <!-- ── SEARCH PAGE ── -->
-    <div class="page active" id="page-search">
-      <div class="stats-row">
-        <div class="stat-card">        <div class="stat-num" id="stat-buyers">—</div>    <div class="stat-label">Total Buyers</div></div>
-        <div class="stat-card accent"> <div class="stat-num" id="stat-countries">—</div> <div class="stat-label">Countries</div></div>
-        <div class="stat-card rtc">    <div class="stat-num" id="stat-products">—</div>  <div class="stat-label">Products</div></div>
-        <div class="stat-card rte">    <div class="stat-num" id="stat-shipments">—</div> <div class="stat-label">Shipments</div></div>
+  <main class="mn">
+ 
+    <!-- PAGE 1: BUYER SEARCH -->
+    <div class="pg active" id="page-search">
+      <div class="sr">
+        <div class="sc"><div class="sn" id="stat-buyers">—</div><div class="skl">Total Buyers</div></div>
+        <div class="sc acc"><div class="sn" id="stat-countries">—</div><div class="skl">Countries</div></div>
+        <div class="sc rtc"><div class="sn" id="stat-products">—</div><div class="skl">Products</div></div>
+        <div class="sc rte"><div class="sn" id="stat-shipments">—</div><div class="skl">Shipments</div></div>
       </div>
-
-      <div class="search-box">
-        <div class="search-row">
-          <div class="search-group" style="flex:2">
-            <label>Buyer / Seller Name</label>
-            <input type="text" id="q-name" placeholder="Search by buyer or seller..." oninput="debounceSearch()">
+      <div class="bx">
+        <div class="bt">🔍 Search Buyers</div>
+        <div class="rw">
+          <div class="sg" style="flex:2"><label>Buyer / Seller Name</label>
+            <input type="text" id="q-name" placeholder="Search by buyer or seller name..." oninput="dbs2('buyer')"></div>
+          <div class="sg"><label>Country</label>
+            <select id="q-country" onchange="runBS()"><option value="">All Countries</option></select></div>
+          <div class="sg"><label>Category</label>
+            <select id="q-cat" onchange="runBS()">
+              <option value="">All</option><option>Vegetables</option><option>RTC</option><option>RTE</option>
+            </select></div>
+          <button class="btn bo bs" onclick="clrBS()" style="align-self:flex-end">Clear</button>
+        </div>
+        <div class="fr">
+          <span class="fl">📦 Qty Range:</span>
+          <div class="sg" style="min-width:110px;flex:0"><label>Min Qty</label>
+            <input type="number" id="q-qty-min" placeholder="e.g. 100" oninput="dbs2('buyer')" min="0"></div>
+          <div class="sg" style="min-width:110px;flex:0"><label>Max Qty</label>
+            <input type="number" id="q-qty-max" placeholder="any" oninput="dbs2('buyer')" min="0"></div>
+          <span class="fl">Sort:</span>
+          <div class="sp" style="align-self:flex-end;padding-bottom:2px">
+            <span class="spl active" data-sort="" onclick="setSort(this,'buyer')">Default</span>
+            <span class="spl" data-sort="name_asc" onclick="setSort(this,'buyer')">Name A→Z</span>
+            <span class="spl" data-sort="name_desc" onclick="setSort(this,'buyer')">Name Z→A</span>
+            <span class="spl" data-sort="qty_asc" onclick="setSort(this,'buyer')">Qty ↑ Low→High</span>
+            <span class="spl" data-sort="qty_desc" onclick="setSort(this,'buyer')">Qty ↓ High→Low</span>
           </div>
-          <div class="search-group">
-            <label>Country</label>
-            <select id="q-country" onchange="runSearch()">
-              <option value="">All Countries</option>
-            </select>
-          </div>
-          <div class="search-group">
-            <label>Category</label>
-            <select id="q-cat" onchange="runSearch()">
-              <option value="">All Categories</option>
-              <option>Vegetables</option><option>RTC</option><option>RTE</option>
-            </select>
-          </div>
-          <button class="btn btn-outline" onclick="clearSearch()">Clear</button>
         </div>
       </div>
-
-      <div class="results-header">
-        <div class="results-count">Showing <strong id="result-count">—</strong> buyers</div>
-        <button class="btn btn-sm btn-outline" onclick="exportCSV()">⬇ Export CSV</button>
+      <div class="rh">
+        <div class="rc">Showing <strong id="result-count">—</strong> buyers</div>
+        <button class="btn bo bs" onclick="expCSV()">⬇ Export CSV</button>
       </div>
-
-      <div class="table-wrap">
+      <div class="tw">
         <table>
-          <thead>
-            <tr>
-              <th>Buyer Name</th>
-              <th>Country</th>
-              <th>Products</th>
-              <th>Shipments</th>
-              <th>Email</th>
-              <th>Contact</th>
-              <th></th>
-            </tr>
-          </thead>
-          <tbody id="results-tbody">
-            <tr class="loading-row"><td colspan="7"><div class="spinner"></div> Loading data from PostgreSQL...</td></tr>
-          </tbody>
+          <thead><tr><th>Buyer Name</th><th>Country</th><th>Products</th><th>Shipments</th><th>Total Qty</th><th>Email</th><th></th></tr></thead>
+          <tbody id="results-tbody"><tr class="lr"><td colspan="7"><div class="spin"></div> Loading from PostgreSQL...</td></tr></tbody>
         </table>
-        <div class="empty-state" id="empty-state" style="display:none">
-          <div class="icon">🔍</div>
-          <p>No buyers found. Try adjusting your search filters.</p>
-        </div>
+        <div class="es" id="empty-state" style="display:none"><div class="ico">🔍</div><p>No buyers found.</p></div>
       </div>
     </div>
-
-    <!-- ── ADD BUYER PAGE ── -->
-    <div class="page" id="page-add">
-      <div class="page-title">Add New Buyer</div>
-      <div class="page-subtitle">Same buyer can be linked to multiple products across different categories.</div>
+ 
+    <!-- PAGE 2: PRODUCT SEARCH -->
+    <div class="pg" id="page-prodsearch">
+      <div class="pt">🏷 Product Search</div>
+      <div class="ps2">Search across all shipment descriptions, product names, HS codes, industry. Use <code style="background:#e8f5ee;color:var(--primary);padding:1px 5px;border-radius:3px">-word</code> to exclude results.</div>
+      <div class="bx">
+        <div class="rw">
+          <div class="sg" style="flex:3">
+            <label>Product Description / HS Code / Industry</label>
+            <input type="text" id="ps-query" placeholder="okra frozen    or    okra -seeds    or    french fries -wedges" oninput="dbs2('prod')">
+            <div class="tip">Include normally · <code>-word</code> to exclude · Example: <code>okra -seeds</code> removes okra seeds from results</div>
+          </div>
+          <div class="sg"><label>Buyer Country</label>
+            <select id="ps-country" onchange="runPS()"><option value="">All Countries</option></select></div>
+          <button class="btn bo bs" onclick="clrPS()" style="align-self:flex-start;margin-top:22px">Clear</button>
+        </div>
+        <div class="fr">
+          <span class="fl">📦 Qty Range:</span>
+          <div class="sg" style="min-width:110px;flex:0"><label>Min Qty</label>
+            <input type="number" id="ps-qty-min" placeholder="0" oninput="dbs2('prod')" min="0"></div>
+          <div class="sg" style="min-width:110px;flex:0"><label>Max Qty</label>
+            <input type="number" id="ps-qty-max" placeholder="any" oninput="dbs2('prod')" min="0"></div>
+          <span class="fl">Sort:</span>
+          <div class="sp" style="align-self:flex-end;padding-bottom:2px">
+            <span class="spl active" data-sort="qty_desc" onclick="setSort(this,'prod')">Qty ↓ High→Low</span>
+            <span class="spl" data-sort="qty_asc" onclick="setSort(this,'prod')">Qty ↑ Low→High</span>
+            <span class="spl" data-sort="name_asc" onclick="setSort(this,'prod')">Buyer A→Z</span>
+            <span class="spl" data-sort="name_desc" onclick="setSort(this,'prod')">Buyer Z→A</span>
+          </div>
+        </div>
+      </div>
+      <div class="rh">
+        <div class="rc"><strong id="ps-count">—</strong> shipment records <span id="ps-ex-tags" style="margin-left:8px"></span></div>
+      </div>
+      <div class="tw">
+        <table>
+          <thead><tr><th>Product Description</th><th>Buyer</th><th>Country</th><th>Category/Product</th><th>Quantity</th><th>Value(INR)</th><th>Seller</th><th>Date</th></tr></thead>
+          <tbody id="ps-tbody"><tr class="lr"><td colspan="8">Enter a search term above to find shipments.</td></tr></tbody>
+        </table>
+        <div class="es" id="ps-empty" style="display:none"><div class="ico">🏷</div><p>No shipments matched. Try different keywords or remove exclusions.</p></div>
+      </div>
+    </div>
+ 
+    <!-- PAGE 3: ADD BUYER -->
+    <div class="pg" id="page-add">
+      <div class="pt">Add New Buyer</div>
+      <div class="ps2">One buyer can be linked to multiple products across categories.</div>
       <div id="form-alert"></div>
-
-      <div style="background:var(--card);border-radius:10px;padding:24px;box-shadow:var(--shadow)">
-        <div class="section-title">Buyer Information</div>
-        <div class="form-grid">
-          <div class="form-group full">
-            <label>Company / Buyer Name *</label>
-            <input type="text" id="f-name" placeholder="e.g. ADF FOODS LIMITED">
-          </div>
-          <div class="form-group">
-            <label>Country *</label>
-            <input type="text" id="f-country" placeholder="e.g. United Kingdom">
-          </div>
-          <div class="form-group">
-            <label>State / Province</label>
-            <input type="text" id="f-state" placeholder="e.g. Greater London">
-          </div>
-          <div class="form-group">
-            <label>City</label>
-            <input type="text" id="f-city" placeholder="e.g. London">
-          </div>
-          <div class="form-group">
-            <label>Contact Phone</label>
-            <input type="text" id="f-contact" placeholder="+44 ...">
-          </div>
-          <div class="form-group">
-            <label>Email</label>
-            <input type="email" id="f-email" placeholder="buyer@example.com">
-          </div>
-          <div class="form-group full">
-            <label>Full Address</label>
-            <textarea id="f-address" placeholder="Full address..."></textarea>
-          </div>
-          <div class="form-group">
-            <label>Destination Port</label>
-            <input type="text" id="f-port" placeholder="e.g. HEATHROW APT/LONDON">
-          </div>
-          <div class="form-group">
-            <label>Value (INR)</label>
-            <input type="text" id="f-value" placeholder="e.g. ₹1,23,456">
-          </div>
-          <div class="form-group">
-            <label>Unit</label>
-            <select id="f-unit">
-              <option value="">Select unit</option>
-              <option>KGS</option><option>PIECE</option><option>NOS</option>
-              <option>METRIC TON</option><option>LTR</option>
-            </select>
-          </div>
+      <div style="background:var(--card);border-radius:10px;padding:22px;box-shadow:var(--shadow)">
+        <div class="stl">Buyer Information</div>
+        <div class="fg">
+          <div class="fgi full"><label>Company / Buyer Name *</label><input type="text" id="f-name" placeholder="e.g. ADF FOODS LIMITED"></div>
+          <div class="fgi"><label>Country *</label><input type="text" id="f-country"></div>
+          <div class="fgi"><label>State</label><input type="text" id="f-state"></div>
+          <div class="fgi"><label>City</label><input type="text" id="f-city"></div>
+          <div class="fgi"><label>Contact Phone</label><input type="text" id="f-contact"></div>
+          <div class="fgi"><label>Email</label><input type="email" id="f-email"></div>
+          <div class="fgi full"><label>Address</label><textarea id="f-address"></textarea></div>
+          <div class="fgi"><label>Destination Port</label><input type="text" id="f-port"></div>
+          <div class="fgi"><label>Value (INR)</label><input type="text" id="f-value"></div>
+          <div class="fgi"><label>Unit</label>
+            <select id="f-unit"><option value="">Select</option><option>KGS</option><option>PIECE</option><option>NOS</option><option>METRIC TON</option><option>LTR</option></select></div>
         </div>
-
-        <div class="section-title">Map to Products</div>
-        <p style="font-size:0.82rem;color:var(--text-muted);margin-bottom:10px">
-          Click to select all products this buyer purchases (one buyer → many products across categories):
-        </p>
-        <div class="chip-row" id="product-chips"></div>
-
-        <div class="section-title">Contact Person</div>
-        <div class="form-grid">
-          <div class="form-group">
-            <label>Person Name</label>
-            <input type="text" id="f-person" placeholder="Full name">
-          </div>
-          <div class="form-group">
-            <label>Person Email</label>
-            <input type="email" id="f-person-email" placeholder="person@company.com">
-          </div>
+        <div class="stl">Map to Products</div>
+        <p style="font-size:.8rem;color:var(--text-muted);margin-bottom:8px">Select all products this buyer purchases:</p>
+        <div class="cr" id="product-chips"></div>
+        <div class="stl">Contact Person</div>
+        <div class="fg">
+          <div class="fgi"><label>Person Name</label><input type="text" id="f-person"></div>
+          <div class="fgi"><label>Person Email</label><input type="email" id="f-person-email"></div>
         </div>
-
-        <div class="form-actions">
-          <button class="btn btn-outline" onclick="clearForm()">Reset</button>
-          <button class="btn btn-primary" onclick="addBuyer()">💾 Save to PostgreSQL</button>
+        <div class="fa">
+          <button class="btn bo" onclick="clrForm()">Reset</button>
+          <button class="btn bp" onclick="addBuyer()">💾 Save to PostgreSQL</button>
         </div>
       </div>
     </div>
-
-    <!-- ── MANAGE PAGE ── -->
-    <div class="page" id="page-manage">
-      <div class="page-title">Manage Database</div>
+ 
+    <!-- PAGE 4: MANAGE -->
+    <div class="pg" id="page-manage">
+      <div class="pt">Manage Database</div>
       <div class="tabs">
-        <button class="tab-btn active" onclick="showTab('tab-products',this)">Products Overview</button>
-        <button class="tab-btn" onclick="showTab('tab-all-buyers',this)">All Buyers</button>
+        <button class="tb active" onclick="showTab('tab-products',this)">Products Overview</button>
+        <button class="tb" onclick="showTab('tab-all-buyers',this)">All Buyers</button>
       </div>
-
-      <div class="tab-pane active" id="tab-products">
-        <div class="table-wrap">
-          <table>
-            <thead><tr><th>Product</th><th>Category</th><th>Unique Buyers</th></tr></thead>
-            <tbody id="product-table-body">
-              <tr class="loading-row"><td colspan="3"><div class="spinner"></div> Loading...</td></tr>
-            </tbody>
-          </table>
-        </div>
+      <div class="tpn active" id="tab-products">
+        <div class="tw"><table>
+          <thead><tr><th>Product</th><th>Category</th><th>Unique Buyers</th></tr></thead>
+          <tbody id="product-table-body"><tr class="lr"><td colspan="3"><div class="spin"></div></td></tr></tbody>
+        </table></div>
       </div>
-
-      <div class="tab-pane" id="tab-all-buyers">
-        <div style="margin-bottom:12px">
-          <input type="text" id="mgmt-search" placeholder="Filter buyers..."
-            oninput="renderMgmtTable()"
-            style="padding:8px 12px;border:1.5px solid var(--border);border-radius:7px;width:300px;font-size:0.9rem">
+      <div class="tpn" id="tab-all-buyers">
+        <div style="margin-bottom:10px">
+          <input type="text" id="mgmt-search" placeholder="Filter buyers..." oninput="renderMgmt()"
+            style="padding:8px 11px;border:1.5px solid var(--border);border-radius:7px;width:280px;font-size:.88rem">
         </div>
-        <div class="table-wrap">
-          <table>
-            <thead><tr><th>Buyer</th><th>Country</th><th>Email</th><th>Contact</th><th>Products</th><th></th></tr></thead>
-            <tbody id="mgmt-buyer-body">
-              <tr class="loading-row"><td colspan="6"><div class="spinner"></div> Loading...</td></tr>
-            </tbody>
-          </table>
-        </div>
+        <div class="tw"><table>
+          <thead><tr><th>Buyer</th><th>Country</th><th>Email</th><th>Contact</th><th>Products</th><th></th></tr></thead>
+          <tbody id="mgmt-buyer-body"><tr class="lr"><td colspan="6"><div class="spin"></div></td></tr></tbody>
+        </table></div>
       </div>
     </div>
-
+ 
   </main>
 </div>
-
-<!-- DETAIL MODAL -->
-<div class="modal-overlay" id="modal" onclick="closeModal(event)">
-  <div class="modal">
-    <div class="modal-header">
+ 
+<!-- MODAL -->
+<div class="mo" id="modal" onclick="clsM(event)">
+  <div class="md">
+    <div class="mh">
       <div>
-        <div class="modal-title" id="modal-title">Buyer Detail</div>
-        <div id="modal-badges" style="margin-top:6px;display:flex;gap:6px;flex-wrap:wrap"></div>
+        <div class="mt" id="modal-title">Buyer Detail</div>
+        <div id="modal-badges" style="margin-top:5px;display:flex;gap:5px;flex-wrap:wrap"></div>
       </div>
-      <button class="modal-close" onclick="closeModalDirect()">×</button>
+      <button class="mc" onclick="clsMD()">×</button>
     </div>
-    <div class="modal-body" id="modal-body"><div class="spinner"></div></div>
+    <div class="mb2" id="modal-body"><div class="spin"></div></div>
   </div>
 </div>
-
+ 
 <script>
-const API = "http://localhost:5000/api";
-let allBuyersCache = [];
-let categoriesCache = [];
-let selectedProducts = [];
-let searchTimer = null;
-let activeSidebarBtn = null;
-let currentFilters = { q: "", country: "", category: "", product: "" };
-
-// ── API helpers ──────────────────────────────────────────────
-async function api(path, opts = {}) {
-  const res = await fetch(API + path, {
-    headers: { "Content-Type": "application/json" },
-    ...opts
-  });
-  if (!res.ok) throw new Error(await res.text());
-  return res.json();
+const API="http://localhost:5000/api";
+let buyersCache=[],catsCache=[],selProds=[];
+let tmrs={buyer:null,prod:null},sortSt={buyer:"",prod:"qty_desc"},cf={cat:"",prod:""};
+ 
+async function af(p,o={}){const r=await fetch(API+p,{headers:{"Content-Type":"application/json"},...o});if(!r.ok)throw new Error(await r.text());return r.json();}
+ 
+async function init(){
+  await chkDB();
+  await Promise.all([ldStats(),ldCats(),ldCtry()]);
+  runBS();
 }
-
-// ── DB status ping ────────────────────────────────────────────
-async function checkDB() {
-  const el = document.getElementById("db-status");
-  try {
-    await api("/stats");
-    el.className = "db-status ok";
-    el.textContent = "Connected";
-  } catch {
-    el.className = "db-status err";
-    el.textContent = "✗ DB Not Connected";
-  }
+ 
+async function chkDB(){
+  const e=document.getElementById("dbs");
+  try{await af("/stats");e.className="dbs ok";e.textContent="✓ PostgreSQL Connected";}
+  catch{e.className="dbs err";e.textContent="✗ DB Not Connected";}
 }
-
-// ── Boot ─────────────────────────────────────────────────────
-async function init() {
-  await checkDB();
-  await Promise.all([loadStats(), loadCategories(), loadCountries()]);
-  await runSearch();
+ 
+async function ldStats(){
+  try{const s=await af("/stats");
+    document.getElementById("stat-buyers").textContent=s.buyers;
+    document.getElementById("stat-countries").textContent=s.countries;
+    document.getElementById("stat-products").textContent=s.products;
+    document.getElementById("stat-shipments").textContent=s.shipments;
+    document.getElementById("sb-all").textContent=s.buyers;
+  }catch(e){}
 }
-
-async function loadStats() {
-  try {
-    const s = await api("/stats");
-    document.getElementById("stat-buyers").textContent    = s.buyers;
-    document.getElementById("stat-countries").textContent = s.countries;
-    document.getElementById("stat-products").textContent  = s.products;
-    document.getElementById("stat-shipments").textContent = s.shipments;
-    document.getElementById("sb-all").textContent = s.buyers;
-  } catch(e) { console.error(e); }
+ 
+async function ldCats(){
+  try{
+    catsCache=await af("/categories");
+    bldSB();bldChips();
+    const counts=await af("/product-counts");
+    const bp={},bc={Vegetables:0,RTC:0,RTE:0};
+    counts.forEach(r=>{bp[r.product]=r.buyer_count;if(bc[r.category]!==undefined)bc[r.category]+=Number(r.buyer_count);});
+    ["Vegetables","RTC","RTE"].forEach(c=>document.getElementById("sb-"+c).textContent=bc[c]||0);
+    document.querySelectorAll("[data-pb]").forEach(e=>e.textContent=bp[e.dataset.pb]||0);
+  }catch(e){}
 }
-
-async function loadCategories() {
-  try {
-    categoriesCache = await api("/categories");
-    buildSidebar();
-    buildProductChips();
-    const counts = await api("/product-counts");
-    // fill sidebar badges
-    const countMap = {};
-    counts.forEach(r => { countMap[r.product] = r.buyer_count; });
-
-    const catTotals = { Vegetables: 0, RTC: 0, RTE: 0 };
-    counts.forEach(r => { if (catTotals[r.category] !== undefined) catTotals[r.category] += r.buyer_count; });
-    document.getElementById("sb-Vegetables").textContent = catTotals.Vegetables || 0;
-    document.getElementById("sb-RTC").textContent = catTotals.RTC || 0;
-    document.getElementById("sb-RTE").textContent = catTotals.RTE || 0;
-
-    document.querySelectorAll("[data-prod-badge]").forEach(el => {
-      el.textContent = countMap[el.dataset.prodBadge] || 0;
-    });
-  } catch(e) { console.error(e); }
+ 
+async function ldCtry(){
+  try{const cs=await af("/countries");
+    ["q-country","ps-country"].forEach(id=>{const s=document.getElementById(id);cs.forEach(c=>{const o=document.createElement("option");o.value=o.textContent=c;s.appendChild(o);});});
+  }catch(e){}
 }
-
-async function loadCountries() {
-  try {
-    const countries = await api("/countries");
-    const sel = document.getElementById("q-country");
-    countries.forEach(c => {
-      const o = document.createElement("option");
-      o.value = o.textContent = c;
-      sel.appendChild(o);
-    });
-  } catch(e) {}
-}
-
-// ── Sidebar ───────────────────────────────────────────────────
-function buildSidebar() {
-  const catMap = { Vegetables: "sb-veg-products", RTC: "sb-rtc-products", RTE: "sb-rte-products" };
-  categoriesCache.forEach(cat => {
-    const el = document.getElementById(catMap[cat.category]);
-    if (!el) return;
-    el.innerHTML = (cat.products || []).map(p => `
-      <button class="cat-btn" onclick="filterProduct('${p.name}',this)" data-prod="${p.name}">
-        &nbsp;&nbsp;${p.name}
-        <span class="cat-badge" data-prod-badge="${p.name}">—</span>
-      </button>`).join("");
+ 
+function bldSB(){
+  const m={Vegetables:"sb-veg-products",RTC:"sb-rtc-products",RTE:"sb-rte-products"};
+  catsCache.forEach(c=>{const e=document.getElementById(m[c.category]);if(!e)return;
+    e.innerHTML=(c.products||[]).map(p=>`<button class="cb" onclick="filterProd('${p.name}',this)">&nbsp;&nbsp;${p.name}<span class="cbg" data-pb="${p.name}">—</span></button>`).join("");
   });
 }
-
-// ── Search ────────────────────────────────────────────────────
-function debounceSearch() {
-  clearTimeout(searchTimer);
-  searchTimer = setTimeout(runSearch, 350);
+ 
+function filterCat(c,p,b){cf.cat=c;cf.prod=p;document.getElementById("q-cat").value=c;sAB(b);runBS();}
+function filterProd(p,b){cf.prod=p;cf.cat="";document.getElementById("q-cat").value="";sAB(b);runBS();}
+function sAB(b){document.querySelectorAll(".cb").forEach(x=>x.classList.remove("active"));if(b)b.classList.add("active");}
+ 
+function setSort(e,ctx){
+  const sc=ctx==="buyer"?"#page-search":"#page-prodsearch";
+  document.querySelectorAll(sc+" .spl").forEach(p=>p.classList.remove("active"));
+  e.classList.add("active");sortSt[ctx]=e.dataset.sort;
+  ctx==="buyer"?runBS():runPS();
 }
-
-function filterCat(cat, prod, btn) {
-  currentFilters.category = cat;
-  currentFilters.product  = prod;
-  document.getElementById("q-cat").value = cat;
-  setActiveBtn(btn);
-  runSearch();
+ 
+function dbs2(ctx){clearTimeout(tmrs[ctx]);tmrs[ctx]=setTimeout(()=>ctx==="buyer"?runBS():runPS(),350);}
+ 
+async function runBS(){
+  const q=document.getElementById("q-name").value.trim();
+  const ct=document.getElementById("q-country").value;
+  const ca=document.getElementById("q-cat").value||cf.cat;
+  const pr=cf.prod;
+  const mn=document.getElementById("q-qty-min").value;
+  const mx=document.getElementById("q-qty-max").value;
+  const p=new URLSearchParams();
+  if(q)p.set("q",q);if(ct)p.set("country",ct);
+  if(pr)p.set("product",pr);else if(ca)p.set("category",ca);
+  if(mn)p.set("qty_min",mn);if(mx)p.set("qty_max",mx);
+  if(sortSt.buyer)p.set("sort_by",sortSt.buyer);
+  const tb=document.getElementById("results-tbody");
+  tb.innerHTML=`<tr class="lr"><td colspan="7"><div class="spin"></div> Searching...</td></tr>`;
+  try{const buyers=await af("/buyers?"+p);buyersCache=buyers;renderBT(buyers);}
+  catch{tb.innerHTML=`<tr class="lr"><td colspan="7" style="color:#c0392b">⚠ Cannot reach Flask server. Is app.py running?</td></tr>`;}
 }
-
-function filterProduct(prod, btn) {
-  currentFilters.product  = prod;
-  currentFilters.category = "";
-  document.getElementById("q-cat").value = "";
-  setActiveBtn(btn);
-  runSearch();
-}
-
-function setActiveBtn(btn) {
-  document.querySelectorAll(".cat-btn").forEach(b => b.classList.remove("active"));
-  if (btn) btn.classList.add("active");
-}
-
-async function runSearch() {
-  const q       = document.getElementById("q-name").value.trim();
-  const country = document.getElementById("q-country").value;
-  const cat     = document.getElementById("q-cat").value || currentFilters.category;
-  const prod    = currentFilters.product;
-
-  const params = new URLSearchParams();
-  if (q)       params.set("q", q);
-  if (country) params.set("country", country);
-  if (prod)    params.set("product", prod);
-  else if (cat) params.set("category", cat);
-
-  const tbody = document.getElementById("results-tbody");
-  tbody.innerHTML = `<tr class="loading-row"><td colspan="7"><div class="spinner"></div> Searching...</td></tr>`;
-
-  try {
-    const buyers = await api("/buyers?" + params);
-    allBuyersCache = buyers;
-    renderTable(buyers);
-  } catch(e) {
-    tbody.innerHTML = `<tr class="loading-row"><td colspan="7" style="color:#c0392b">⚠ Cannot reach Flask server. Is it running?</td></tr>`;
-  }
-}
-
-function renderTable(buyers) {
-  document.getElementById("result-count").textContent = buyers.length;
-  const tbody = document.getElementById("results-tbody");
-  document.getElementById("empty-state").style.display = buyers.length === 0 ? "block" : "none";
-
-  if (buyers.length === 0) { tbody.innerHTML = ""; return; }
-
-  tbody.innerHTML = buyers.map(b => {
-    const prods = (b.products || []).filter(Boolean);
-    const badges = prods.slice(0,3).map(p => {
-      const catName = getCatForProduct(p);
-      const cls = catName === "Vegetables" ? "badge-veg" : catName === "RTC" ? "badge-rtc" : "badge-rte";
-      return `<span class="badge ${cls}">${p}</span>`;
-    }).join("") + (prods.length > 3 ? `<span class="badge" style="background:#eee;color:#666">+${prods.length-3}</span>` : "");
-
-    return `<tr>
-      <td><div class="td-name" onclick="showDetail(${b.id})">${b.name}</div></td>
-      <td><span class="badge badge-country">${b.country || "—"}</span></td>
-      <td><div class="multi-badge">${badges || "—"}</div></td>
-      <td>${b.shipment_count || 0}</td>
-      <td style="font-size:0.82rem">${b.email ? `<a href="mailto:${b.email}" style="color:var(--info)">${b.email}</a>` : "—"}</td>
-      <td style="font-size:0.82rem">${b.contact || "—"}</td>
-      <td><button class="btn btn-sm btn-outline" onclick="showDetail(${b.id})">View</button></td>
+ 
+function renderBT(buyers){
+  document.getElementById("result-count").textContent=buyers.length;
+  const tb=document.getElementById("results-tbody");
+  document.getElementById("empty-state").style.display=buyers.length===0?"block":"none";
+  if(!buyers.length){tb.innerHTML="";return;}
+  const mx=Math.max(...buyers.map(b=>Number(b.total_quantity)||0),1);
+  tb.innerHTML=buyers.map(b=>{
+    const prods=(b.products||[]).filter(Boolean);
+    const bgs=prods.slice(0,3).map(p=>{const c=gcp(p);const cl=c==="Vegetables"?"bv":c==="RTC"?"br":"be";return`<span class="badge ${cl}">${p}</span>`;}).join("")+(prods.length>3?`<span class="badge" style="background:#eee;color:#666">+${prods.length-3}</span>`:"");
+    const qty=Number(b.total_quantity)||0;
+    const bw=Math.max(4,Math.round((qty/mx)*80));
+    const u=(b.units||[]).filter(Boolean)[0]||"";
+    return`<tr>
+      <td><div class="tl" onclick="showD(${b.id})">${b.name}</div></td>
+      <td><span class="badge bc">${b.country||"—"}</span></td>
+      <td><div class="mb">${bgs||"—"}</div></td>
+      <td>${b.shipment_count||0}</td>
+      <td><div class="qbw"><div class="qb" style="width:${bw}px"></div><span class="qv">${qty?qty.toLocaleString()+" "+u:"—"}</span></div></td>
+      <td style="font-size:.8rem">${b.email?`<a href="mailto:${b.email}" style="color:var(--info)">${b.email}</a>`:"—"}</td>
+      <td><button class="btn bo bs" onclick="showD(${b.id})">View</button></td>
     </tr>`;
   }).join("");
 }
-
-function getCatForProduct(prod) {
-  for (const cat of categoriesCache)
-    if ((cat.products || []).some(p => p.name === prod)) return cat.category;
-  return "";
+ 
+function clrBS(){
+  ["q-name","q-qty-min","q-qty-max"].forEach(i=>document.getElementById(i).value="");
+  document.getElementById("q-country").value="";document.getElementById("q-cat").value="";
+  cf={cat:"",prod:""};sortSt.buyer="";
+  document.querySelectorAll("#page-search .spl").forEach(p=>p.classList.remove("active"));
+  document.querySelector("#page-search .spl").classList.add("active");
+  document.querySelectorAll(".cb").forEach(b=>b.classList.remove("active"));
+  document.querySelector(".cb").classList.add("active");runBS();
 }
-
-function clearSearch() {
-  document.getElementById("q-name").value    = "";
-  document.getElementById("q-country").value = "";
-  document.getElementById("q-cat").value     = "";
-  currentFilters = { q: "", country: "", category: "", product: "" };
-  document.querySelectorAll(".cat-btn").forEach(b => b.classList.remove("active"));
-  document.querySelector(".cat-btn").classList.add("active");
-  runSearch();
+ 
+async function runPS(){
+  const raw=document.getElementById("ps-query").value.trim();
+  const ct=document.getElementById("ps-country").value;
+  const mn=document.getElementById("ps-qty-min").value;
+  const mx=document.getElementById("ps-qty-max").value;
+  const exTags=raw.split(" ").filter(t=>t.startsWith("-")&&t.length>1)
+    .map(t=>`<span style="background:#fde8e8;color:#c0392b;padding:2px 8px;border-radius:10px;font-size:.72rem;font-weight:700">✕ ${t.slice(1)}</span>`).join(" ");
+  document.getElementById("ps-ex-tags").innerHTML=exTags;
+  const p=new URLSearchParams();
+  if(raw)p.set("q",raw);if(ct)p.set("country",ct);
+  if(mn)p.set("qty_min",mn);if(mx)p.set("qty_max",mx);
+  p.set("sort_by",sortSt.prod||"qty_desc");
+  const tb=document.getElementById("ps-tbody");
+  if(!raw){tb.innerHTML=`<tr class="lr"><td colspan="8">Enter a search term above.</td></tr>`;document.getElementById("ps-count").textContent="—";return;}
+  tb.innerHTML=`<tr class="lr"><td colspan="8"><div class="spin"></div> Searching shipments...</td></tr>`;
+  try{const rows=await af("/search-shipments?"+p);renderPT(rows,raw);}
+  catch{tb.innerHTML=`<tr class="lr"><td colspan="8" style="color:#c0392b">⚠ Cannot reach Flask server.</td></tr>`;}
 }
-
-// ── Detail Modal ──────────────────────────────────────────────
-async function showDetail(id) {
-  document.getElementById("modal-title").textContent = "Loading...";
-  document.getElementById("modal-badges").innerHTML  = "";
-  document.getElementById("modal-body").innerHTML    = '<div style="text-align:center;padding:30px"><div class="spinner"></div></div>';
-  document.getElementById("modal").classList.add("open");
-
-  try {
-    const { buyer, shipments, contacts } = await api(`/buyers/${id}`);
-    document.getElementById("modal-title").textContent = buyer.name;
-
-    const prodSet = [...new Set(shipments.map(s => s.product_name).filter(Boolean))];
-    document.getElementById("modal-badges").innerHTML = prodSet.map(p => {
-      const cat = shipments.find(s => s.product_name === p)?.category_name || "";
-      const cls = cat === "Vegetables" ? "badge-veg" : cat === "RTC" ? "badge-rtc" : "badge-rte";
-      return `<span class="badge ${cls}">${cat}: ${p}</span>`;
-    }).join("");
-
-    const shipmentsHtml = shipments.length === 0
-      ? "<p style='color:var(--text-muted)'>No shipments recorded.</p>"
-      : shipments.map(s => `
-        <div class="shipment-card">
-          <div class="shipment-card-header">
-            <strong style="color:var(--primary)">${s.product_name} <span class="badge badge-${(s.category_name||'').toLowerCase().replace(' ','')}">${s.category_name}</span></strong>
-            <span style="font-size:0.78rem;color:var(--text-muted)">${s.ship_date || "—"}</span>
-          </div>
-          <div class="shipment-info">
-            <div><div class="si-label">Shipment ID</div><div class="si-val">${s.shipment_id || "—"}</div></div>
-            <div><div class="si-label">HS Code</div><div class="si-val">${s.hs_code || "—"}</div></div>
-            <div><div class="si-label">Description</div><div class="si-val" style="font-size:0.78rem">${s.product_description || "—"}</div></div>
-            <div><div class="si-label">Quantity</div><div class="si-val">${s.quantity ? s.quantity + " " + (s.unit||"") : "—"}</div></div>
-            <div><div class="si-label">Value (INR)</div><div class="si-val">${s.value_inr || "—"}</div></div>
-            <div><div class="si-label">Unit Price</div><div class="si-val">${s.unit_price || "—"}</div></div>
-            <div><div class="si-label">Seller</div><div class="si-val">${s.seller || "—"}</div></div>
-            <div><div class="si-label">Seller Country</div><div class="si-val">${s.seller_country || "—"}</div></div>
-            <div><div class="si-label">Origin Port</div><div class="si-val">${s.origin_port || "—"}</div></div>
-          </div>
-        </div>`).join("");
-
-    const contactsHtml = contacts.length === 0 ? "" : `
-      <div class="section-title">Contact Persons (${contacts.length})</div>
-      ${contacts.map(c => `
-        <div style="display:flex;gap:20px;padding:8px 0;border-bottom:1px solid var(--border);font-size:0.88rem">
-          <div><strong>${c.person_name || "—"}</strong></div>
-          <div>${c.email ? `<a href="mailto:${c.email}" style="color:var(--info)">${c.email}</a>` : "—"}</div>
-          <div>${c.contact || ""}</div>
-          <div style="color:var(--text-muted)">${c.product_name || ""}</div>
-        </div>`).join("")}`;
-
-    document.getElementById("modal-body").innerHTML = `
-      <div class="detail-grid">
-        <div class="detail-item"><label>Country</label><p>${buyer.country || "—"}</p></div>
-        <div class="detail-item"><label>State</label><p>${buyer.state || "—"}</p></div>
-        <div class="detail-item"><label>City</label><p>${buyer.city || "—"}</p></div>
-        <div class="detail-item"><label>Destination Port</label><p>${buyer.destination_port || "—"}</p></div>
-        <div class="detail-item"><label>Contact</label><p>${buyer.contact || "—"}</p></div>
-        <div class="detail-item"><label>Email</label><p>${buyer.email ? `<a href="mailto:${buyer.email}">${buyer.email}</a>` : "—"}</p></div>
-        <div class="detail-item" style="grid-column:1/-1"><label>Address</label><p>${buyer.address || "—"}</p></div>
-      </div>
-      ${contactsHtml}
-      <div class="section-title">Shipment Records (${shipments.length})</div>
-      ${shipmentsHtml}`;
-  } catch(e) {
-    document.getElementById("modal-body").innerHTML = `<p style="color:#c0392b">Error loading buyer details.</p>`;
-  }
-}
-
-function closeModal(e) { if (e.target === document.getElementById("modal")) closeModalDirect(); }
-function closeModalDirect() { document.getElementById("modal").classList.remove("open"); }
-
-// ── Add Buyer ─────────────────────────────────────────────────
-function buildProductChips() {
-  const container = document.getElementById("product-chips");
-  container.innerHTML = categoriesCache.flatMap(cat => {
-    const cls = cat.category === "Vegetables" ? "veg" : cat.category === "RTC" ? "rtc" : "rte";
-    return (cat.products || []).map(p => `
-      <span class="chip ${cls}" data-prod="${p.name}" onclick="toggleChip(this,'${p.name}')">${p.name}</span>`);
+ 
+function renderPT(rows,raw){
+  document.getElementById("ps-count").textContent=rows.length;
+  const tb=document.getElementById("ps-tbody");
+  document.getElementById("ps-empty").style.display=rows.length===0?"block":"none";
+  if(!rows.length){tb.innerHTML="";return;}
+  const hl=raw.split(" ").filter(t=>!t.startsWith("-")&&t.length>0);
+  function hlt(t){if(!t)return"—";let s=t;hl.forEach(k=>{const r=new RegExp(`(${k.replace(/[.*+?^${}()|[\]\\]/g,"\\$&")})`,"gi");s=s.replace(r,"<mark>$1</mark>");});return s;}
+  tb.innerHTML=rows.map(r=>{
+    const cat=r.category_name||"";const cl=cat==="Vegetables"?"bv":cat==="RTC"?"br":"be";
+    const qty=r.quantity?Number(r.quantity).toLocaleString()+" "+(r.unit||""):"—";
+    return`<tr>
+      <td style="max-width:280px;font-size:.8rem">${hlt(r.product_description)}</td>
+      <td><div class="tl" onclick="showD(${r.buyer_id})">${r.buyer_name}</div></td>
+      <td><span class="badge bc">${r.buyer_country||"—"}</span></td>
+      <td><span class="badge ${cl}">${cat}: ${r.product_name}</span></td>
+      <td style="font-weight:600">${qty}</td>
+      <td style="font-size:.8rem">${r.value_inr||"—"}</td>
+      <td style="font-size:.8rem">${r.seller||"—"}</td>
+      <td style="font-size:.78rem;color:var(--text-muted)">${r.ship_date||"—"}</td>
+    </tr>`;
   }).join("");
 }
-
-function toggleChip(el, prod) {
-  el.classList.toggle("selected");
-  if (selectedProducts.includes(prod))
-    selectedProducts = selectedProducts.filter(p => p !== prod);
-  else
-    selectedProducts.push(prod);
+ 
+function clrPS(){
+  document.getElementById("ps-query").value="";document.getElementById("ps-country").value="";
+  document.getElementById("ps-qty-min").value="";document.getElementById("ps-qty-max").value="";
+  document.getElementById("ps-count").textContent="—";document.getElementById("ps-ex-tags").innerHTML="";
+  document.getElementById("ps-tbody").innerHTML=`<tr class="lr"><td colspan="8">Enter a search term above.</td></tr>`;
 }
-
-async function addBuyer() {
-  const name    = document.getElementById("f-name").value.trim();
-  const country = document.getElementById("f-country").value.trim();
-  const alertEl = document.getElementById("form-alert");
-
-  if (!name || !country) {
-    alertEl.innerHTML = '<div class="alert alert-error">Buyer name and country are required.</div>';
-    return;
-  }
-
-  const payload = {
-    name, country,
-    state:        document.getElementById("f-state").value.trim(),
-    city:         document.getElementById("f-city").value.trim(),
-    address:      document.getElementById("f-address").value.trim(),
-    contact:      document.getElementById("f-contact").value.trim(),
-    email:        document.getElementById("f-email").value.trim(),
-    destination_port: document.getElementById("f-port").value.trim(),
-    value_inr:    document.getElementById("f-value").value.trim(),
-    unit:         document.getElementById("f-unit").value,
-    products:     selectedProducts,
-    person_name:  document.getElementById("f-person").value.trim(),
-    person_email: document.getElementById("f-person-email").value.trim(),
-  };
-
-  try {
-    const res = await api("/buyers", { method: "POST", body: JSON.stringify(payload) });
-    alertEl.innerHTML = `<div class="alert alert-success">✓ Buyer "${name}" saved to PostgreSQL! Linked to ${res.products_linked} product(s).</div>`;
-    clearForm();
-    loadStats();
-    setTimeout(() => alertEl.innerHTML = "", 4000);
-  } catch(e) {
-    alertEl.innerHTML = `<div class="alert alert-error">Error: ${e.message}</div>`;
-  }
-}
-
-function clearForm() {
-  ["f-name","f-country","f-state","f-city","f-address","f-contact","f-email","f-port","f-value","f-person","f-person-email"]
-    .forEach(id => { document.getElementById(id).value = ""; });
-  document.getElementById("f-unit").value = "";
-  selectedProducts = [];
-  document.querySelectorAll(".chip").forEach(c => c.classList.remove("selected"));
-}
-
-// ── Manage ────────────────────────────────────────────────────
-async function loadManage() {
-  try {
-    const counts = await api("/product-counts");
-    document.getElementById("product-table-body").innerHTML = counts.map(r => {
-      const cls = r.category === "Vegetables" ? "badge-veg" : r.category === "RTC" ? "badge-rtc" : "badge-rte";
-      return `<tr><td><strong>${r.product}</strong></td><td><span class="badge ${cls}">${r.category}</span></td><td>${r.buyer_count}</td></tr>`;
+ 
+async function showD(id){
+  document.getElementById("modal-title").textContent="Loading...";
+  document.getElementById("modal-badges").innerHTML="";
+  document.getElementById("modal-body").innerHTML='<div style="text-align:center;padding:30px"><div class="spin"></div></div>';
+  document.getElementById("modal").classList.add("open");
+  try{
+    const {buyer,shipments,contacts}=await af(`/buyers/${id}`);
+    document.getElementById("modal-title").textContent=buyer.name;
+    const ps=[...new Set(shipments.map(s=>s.product_name).filter(Boolean))];
+    document.getElementById("modal-badges").innerHTML=ps.map(p=>{
+      const s=shipments.find(x=>x.product_name===p);const cat=s?.category_name||"";
+      const cl=cat==="Vegetables"?"bv":cat==="RTC"?"br":"be";
+      return`<span class="badge ${cl}">${cat}: ${p}</span>`;
     }).join("");
-  } catch(e) {}
-  renderMgmtTable();
+    const sHtml=shipments.length===0?"<p style='color:var(--text-muted)'>No shipments.</p>":
+      shipments.map(s=>`<div class="shc">
+        <div class="shh"><strong style="color:var(--primary)">${s.product_name} <span class="badge ${s.category_name==="Vegetables"?"bv":s.category_name==="RTC"?"br":"be"}">${s.category_name}</span></strong>
+        <span style="font-size:.76rem;color:var(--text-muted)">${s.ship_date||"—"}</span></div>
+        <div class="shi">
+          <div><div class="sil">Shipment ID</div><div class="siv">${s.shipment_id||"—"}</div></div>
+          <div><div class="sil">HS Code</div><div class="siv">${s.hs_code||"—"}</div></div>
+          <div><div class="sil">Description</div><div class="siv" style="font-size:.76rem">${s.product_description||"—"}</div></div>
+          <div><div class="sil">Quantity</div><div class="siv"><strong>${s.quantity?Number(s.quantity).toLocaleString()+" "+(s.unit||""):"—"}</strong></div></div>
+          <div><div class="sil">Value (INR)</div><div class="siv">${s.value_inr||"—"}</div></div>
+          <div><div class="sil">Unit Price</div><div class="siv">${s.unit_price||"—"}</div></div>
+          <div><div class="sil">Seller</div><div class="siv">${s.seller||"—"}</div></div>
+          <div><div class="sil">Origin Port</div><div class="siv">${s.origin_port||"—"}</div></div>
+        </div></div>`).join("");
+    const cHtml=contacts.length===0?"":
+      `<div class="stl">Contact Persons</div>${contacts.map(c=>`<div style="display:flex;gap:16px;padding:7px 0;border-bottom:1px solid var(--border);font-size:.86rem"><div><strong>${c.person_name||"—"}</strong></div><div>${c.email?`<a href="mailto:${c.email}" style="color:var(--info)">${c.email}</a>`:"—"}</div><div style="color:var(--text-muted)">${c.contact||""}</div><div style="color:var(--text-muted)">${c.product_name||""}</div></div>`).join("")}`;
+    document.getElementById("modal-body").innerHTML=`
+      <div class="dg">
+        <div class="di"><label>Country</label><p>${buyer.country||"—"}</p></div>
+        <div class="di"><label>State</label><p>${buyer.state||"—"}</p></div>
+        <div class="di"><label>City</label><p>${buyer.city||"—"}</p></div>
+        <div class="di"><label>Port</label><p>${buyer.destination_port||"—"}</p></div>
+        <div class="di"><label>Contact</label><p>${buyer.contact||"—"}</p></div>
+        <div class="di"><label>Email</label><p>${buyer.email?`<a href="mailto:${buyer.email}">${buyer.email}</a>`:"—"}</p></div>
+        <div class="di" style="grid-column:1/-1"><label>Address</label><p>${buyer.address||"—"}</p></div>
+      </div>${cHtml}
+      <div class="stl">Shipment Records (${shipments.length})</div>${sHtml}`;
+  }catch(e){document.getElementById("modal-body").innerHTML=`<p style="color:#c0392b">Error loading.</p>`;}
 }
-
-async function renderMgmtTable() {
-  const q = (document.getElementById("mgmt-search")?.value || "").toLowerCase();
-  const tbody = document.getElementById("mgmt-buyer-body");
-  try {
-    const buyers = await api("/buyers" + (q ? `?q=${encodeURIComponent(q)}` : ""));
-    tbody.innerHTML = buyers.map(b => `
-      <tr>
-        <td><div class="td-name" onclick="showDetail(${b.id})">${b.name}</div></td>
-        <td>${b.country || "—"}</td>
-        <td style="font-size:0.82rem">${b.email || "—"}</td>
-        <td style="font-size:0.82rem">${b.contact || "—"}</td>
-        <td style="font-size:0.78rem">${(b.products||[]).filter(Boolean).join(", ") || "—"}</td>
-        <td><button class="btn btn-sm btn-danger" onclick="deleteBuyer(${b.id},'${b.name.replace(/'/g,"\\'")}')">Delete</button></td>
-      </tr>`).join("");
-  } catch(e) {
-    tbody.innerHTML = `<tr class="loading-row"><td colspan="6" style="color:#c0392b">Error loading buyers.</td></tr>`;
-  }
+function clsM(e){if(e.target===document.getElementById("modal"))clsMD();}
+function clsMD(){document.getElementById("modal").classList.remove("open");}
+ 
+function bldChips(){
+  document.getElementById("product-chips").innerHTML=catsCache.flatMap(c=>{
+    const cl=c.category==="Vegetables"?"veg":c.category==="RTC"?"rtc":"rte";
+    return(c.products||[]).map(p=>`<span class="chip ${cl}" data-p="${p.name}" onclick="togChip(this,'${p.name}')">${p.name}</span>`);
+  }).join("");
 }
-
-async function deleteBuyer(id, name) {
-  if (!confirm(`Delete "${name}" and all their shipment records?`)) return;
-  try {
-    await api(`/buyers/${id}`, { method: "DELETE" });
-    renderMgmtTable();
-    loadStats();
-    runSearch();
-  } catch(e) { alert("Error deleting: " + e.message); }
+function togChip(e,p){e.classList.toggle("selected");selProds.includes(p)?selProds=selProds.filter(x=>x!==p):selProds.push(p);}
+ 
+async function addBuyer(){
+  const name=document.getElementById("f-name").value.trim();
+  const ct=document.getElementById("f-country").value.trim();
+  const ae=document.getElementById("form-alert");
+  if(!name||!ct){ae.innerHTML='<div class="al ale">Name and country are required.</div>';return;}
+  const pl={name,country:ct,state:document.getElementById("f-state").value.trim(),city:document.getElementById("f-city").value.trim(),
+    address:document.getElementById("f-address").value.trim(),contact:document.getElementById("f-contact").value.trim(),
+    email:document.getElementById("f-email").value.trim(),destination_port:document.getElementById("f-port").value.trim(),
+    value_inr:document.getElementById("f-value").value.trim(),unit:document.getElementById("f-unit").value,
+    products:selProds,person_name:document.getElementById("f-person").value.trim(),person_email:document.getElementById("f-person-email").value.trim()};
+  try{const r=await af("/buyers",{method:"POST",body:JSON.stringify(pl)});
+    ae.innerHTML=`<div class="al als">✓ "${name}" saved! Linked to ${r.products_linked} product(s).</div>`;
+    clrForm();ldStats();setTimeout(()=>ae.innerHTML="",4000);
+  }catch(e){ae.innerHTML=`<div class="al ale">Error: ${e.message}</div>`;}
 }
-
-// ── Export CSV ────────────────────────────────────────────────
-function exportCSV() {
-  const rows = allBuyersCache;
-  const header = ["Buyer Name","Country","State","City","Email","Contact","Products","Shipments"];
-  const lines  = [header.join(","), ...rows.map(b => {
-    const prods = (b.products||[]).filter(Boolean).join("; ");
-    return [b.name, b.country, b.state, b.city, b.email, b.contact, prods, b.shipment_count]
-      .map(v => `"${(v||"").toString().replace(/"/g,'""')}"`).join(",");
+ 
+function clrForm(){
+  ["f-name","f-country","f-state","f-city","f-address","f-contact","f-email","f-port","f-value","f-person","f-person-email"]
+    .forEach(i=>document.getElementById(i).value="");
+  document.getElementById("f-unit").value="";selProds=[];
+  document.querySelectorAll(".chip").forEach(c=>c.classList.remove("selected"));
+}
+ 
+async function ldMgmt(){
+  try{const counts=await af("/product-counts");
+    document.getElementById("product-table-body").innerHTML=counts.map(r=>{
+      const cl=r.category==="Vegetables"?"bv":r.category==="RTC"?"br":"be";
+      return`<tr><td><strong>${r.product}</strong></td><td><span class="badge ${cl}">${r.category}</span></td><td>${r.buyer_count}</td></tr>`;
+    }).join("");
+  }catch(e){}
+  renderMgmt();
+}
+ 
+async function renderMgmt(){
+  const q=(document.getElementById("mgmt-search")?.value||"").toLowerCase();
+  const tb=document.getElementById("mgmt-buyer-body");
+  try{const buyers=await af("/buyers"+(q?`?q=${encodeURIComponent(q)}`:""));
+    tb.innerHTML=buyers.map(b=>`<tr>
+      <td><div class="tl" onclick="showD(${b.id})">${b.name}</div></td>
+      <td>${b.country||"—"}</td><td style="font-size:.8rem">${b.email||"—"}</td>
+      <td style="font-size:.8rem">${b.contact||"—"}</td>
+      <td style="font-size:.76rem">${(b.products||[]).filter(Boolean).join(", ")||"—"}</td>
+      <td><button class="btn bs bd" onclick="delBuyer(${b.id},'${b.name.replace(/'/g,"\\'")}')">Delete</button></td>
+    </tr>`).join("");
+  }catch{tb.innerHTML=`<tr class="lr"><td colspan="6" style="color:#c0392b">Error.</td></tr>`;}
+}
+ 
+async function delBuyer(id,name){
+  if(!confirm(`Delete "${name}" and all records?`))return;
+  try{await af(`/buyers/${id}`,{method:"DELETE"});renderMgmt();ldStats();runBS();}
+  catch(e){alert("Error: "+e.message);}
+}
+ 
+function expCSV(){
+  const h=["Buyer Name","Country","State","City","Email","Contact","Products","Total Qty","Shipments"];
+  const l=[h.join(","),...buyersCache.map(b=>{
+    const p=(b.products||[]).filter(Boolean).join("; ");
+    return[b.name,b.country,b.state,b.city,b.email,b.contact,p,b.total_quantity,b.shipment_count]
+      .map(v=>`"${(v||"").toString().replace(/"/g,'""')}"`).join(",");
   })];
-  const a = document.createElement("a");
-  a.href = URL.createObjectURL(new Blob([lines.join("\n")], {type:"text/csv"}));
-  a.download = "food_suppliers.csv";
-  a.click();
+  const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([l.join("\n")],{type:"text/csv"}));a.download="food_suppliers.csv";a.click();
 }
-
-// ── Navigation ────────────────────────────────────────────────
-function showPage(id, btn) {
-  document.querySelectorAll(".page").forEach(p => p.classList.remove("active"));
-  document.querySelectorAll(".header-nav button").forEach(b => b.classList.remove("active"));
-  document.getElementById("page-" + id).classList.add("active");
-  if (btn) btn.classList.add("active");
-  if (id === "manage") loadManage();
+ 
+function gcp(p){for(const c of catsCache)if((c.products||[]).some(x=>x.name===p))return c.category;return"";}
+ 
+function showPage(id,btn){
+  document.querySelectorAll(".pg").forEach(p=>p.classList.remove("active"));
+  document.querySelectorAll(".hn button").forEach(b=>b.classList.remove("active"));
+  document.getElementById("page-"+id).classList.add("active");if(btn)btn.classList.add("active");
+  if(id==="manage")ldMgmt();
 }
-
-function showTab(id, btn) {
-  document.querySelectorAll(".tab-pane").forEach(p => p.classList.remove("active"));
-  document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
-  document.getElementById(id).classList.add("active");
-  if (btn) btn.classList.add("active");
+function showTab(id,btn){
+  document.querySelectorAll(".tpn").forEach(p=>p.classList.remove("active"));
+  document.querySelectorAll(".tb").forEach(b=>b.classList.remove("active"));
+  document.getElementById(id).classList.add("active");if(btn)btn.classList.add("active");
 }
-
-// ── Start ─────────────────────────────────────────────────────
 init();
 </script>
 </body>
